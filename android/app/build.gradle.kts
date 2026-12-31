@@ -41,6 +41,7 @@ val noDiscord =
 // that overwrites it for release users.
 val isNightly =
     System.getenv("ZANGETSU_NIGHTLY") == "1" || project.hasProperty("nightly")
+val arm64Only = System.getenv("ANIMEPLEX_ARM64_ONLY") == "1"
 
 android {
     namespace = "com.spyou.watch_app"
@@ -96,9 +97,11 @@ android {
     packaging {
         jniLibs {
             // Allow emulator ABIs for instrumentation tests without changing release outputs.
-            if (System.getenv("ZANGETSU_DOWNLOADS_EMULATOR") != "1") {
+            if (System.getenv("ZANGETSU_DOWNLOADS_EMULATOR") != "1" || arm64Only) {
                 excludes += listOf("**/x86/**", "**/x86_64/**")
             }
+            // The bundled native plugins ship ARMv7 as well as ARM64.
+            if (arm64Only) excludes += "**/armeabi-v7a/**"
             // Piper voice engine: downloaded on first use (see PiperStore), so it
             // adds nothing to the APK. Names are specific to sherpa-onnx.
             excludes += listOf(

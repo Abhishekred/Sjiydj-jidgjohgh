@@ -16,6 +16,7 @@ jobs:
     env:
       ZANGETSU_NO_DISCORD: '1'
       ANIMEPLEX_UNSIGNED: '1'
+      ANIMEPLEX_ARM64_ONLY: '1'
     steps:
       - uses: actions/checkout@v4
       - name: Configure matching Firebase client (if available)
@@ -59,17 +60,27 @@ jobs:
         run: |
           set -euo pipefail
           apk=$(find build/app/outputs android/app/build/outputs -type f -name '*release-unsigned.apk' -print -quit 2>/dev/null || true)
-          test -n "$apk" && test -s "$apk"
+          if [[ -z "$apk" || ! -s "$apk" ]]; then
+            echo "::error::Unsigned APK missing after assembleRelease"
+            find build/app/outputs -name "*.apk" -print || true
+            exit 1
+          fi
           unzip -tqq "$apk"
           python3 - "$apk" <<'PY'
           import zipfile,sys
           with zipfile.ZipFile(sys.argv[1]) as z:
-              assert {p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.endswith('.so')}=={'arm64-v8a'}
+              abis = {p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.endswith('.so')}
+              assert abis == {'arm64-v8a'}, f'Unexpected APK ABIs: {abis}'
+              assert 'lib/arm64-v8a/libapp.so' in z.namelist(), 'Missing ARM64 Flutter app'
+              print('Verified ARM64-only APK')
           PY
           sdk=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
           aapt2=$(find "$sdk/build-tools" -maxdepth 2 -name aapt2 -type f | sort -V | tail -1)
-          "$aapt2" dump badging "$apk" | grep "package: name='com.animeplex_v1'"
+          test -x "$aapt2"
+          "$aapt2" dump badging "$apk" > "$RUNNER_TEMP/animeplex-badging.txt"
+          grep -F "package: name='com.animeplex_v1'" "$RUNNER_TEMP/animeplex-badging.txt"
           signer=$(find "$sdk/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -1)
+          test -x "$signer"
           if "$signer" verify "$apk"; then echo 'Unexpected signed APK'; exit 1; fi
           mkdir -p dist
           cp "$apk" dist/AnimePlex-arm64-v8a-unsigned.apk
