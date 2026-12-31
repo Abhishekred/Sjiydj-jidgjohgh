@@ -117,7 +117,7 @@
 	"settingsSectionAdvancedSummary": "DNS、プライバシー、ログ",
 	"settingsSectionAboutSummary": "更新、サポート、バージョン",
 	"couldNotExportLogs": "ログを書き出せませんでした",
-	"logsShareSubject": "Zangetsu のログ",
+	"logsShareSubject": "AnimePlex のログ",
 	"signInSubtitle": "リスト・履歴・続きから再生を同期",
 	"signInSubtitleTv": "リストと続きから再生を同期",
 	"connections": "連携",
@@ -360,12 +360,12 @@
 			}
 		}
 	},
-	"bootErrorTitle": "Zangetsu の起動が完了しませんでした",
+	"bootErrorTitle": "AnimePlex の起動が完了しませんでした",
 	"bootErrorBody": "この端末に保存されたデータが原因で開けません。データは失われていません。アカウントとクラウド同期分はそのままです。",
 	"resetAppData": "アプリデータをリセット",
 	"resetAppDataTitle": "アプリデータをリセットしますか？",
-	"resetAppDataBody": "Zangetsu がこの端末に保存したデータを消して、まっさらな状態で起動できるようにします。\n\nアカウントとクラウド同期分はそのままです。再サインインすればライブラリが戻ります。",
-	"resetAppDataDone": "Zangetsu を完全に終了して、もう一度開いてください。",
+	"resetAppDataBody": "AnimePlex がこの端末に保存したデータを消して、まっさらな状態で起動できるようにします。\n\nアカウントとクラウド同期分はそのままです。再サインインすればライブラリが戻ります。",
+	"resetAppDataDone": "AnimePlex を完全に終了して、もう一度開いてください。",
 	"detailsCopied": "詳細をコピーしました — こちらへ送ってください",
 	"copyDetails": "詳細をコピー",
 	"goodToHaveYouHere": "ようこそ。",
@@ -1686,7 +1686,7 @@
 	"github": "GitHub",
 	"telegram": "電報",
 	"accentColourBlurb": "ボタン、チップ、進行状況、選択されたアイテム全体で使用されるハイライトカラー。",
-	"appIconBlurb": "ホーム画面上のアイコンです。アイコンを変更するとZangetsuが閉じます。Androidがランチャーのエントリを切り替える必要があるためです。",
+	"appIconBlurb": "ホーム画面上のアイコンです。アイコンを変更するとAnimePlexが閉じます。Androidがランチャーのエントリを切り替える必要があるためです。",
 	"useTheIcon": " {label} アイコンを使用しますか？",
 	"@useTheIcon": {
 		"placeholders": {
@@ -1695,7 +1695,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Androidが新しいアイコンを適用するため、Zangetsuは一時的に閉じます。その後、ホーム画面から再度起動してください。\n\nZangetsuがフォルダやドックにある場合は、再度追加する必要があるかもしれません。",
+	"useTheIconBody": "Androidが新しいアイコンを適用するため、AnimePlexは一時的に閉じます。その後、ホーム画面から再度起動してください。\n\nAnimePlexがフォルダやドックにある場合は、再度追加する必要があるかもしれません。",
 	"animRise": "上昇",
 	"animRiseDesc": "リフトとフェードイン",
 	"animFade": "フェード",
@@ -1748,7 +1748,7 @@
 		}
 	},
 	"noBackupFilesOnDevice": "このデバイスにはバックアップファイルが見つかりませんでした。まずバックアップファイルを保存するか、「クラウドから復元」を使用してください。",
-	"backupScreenBlurb": "ソース、リスト、設定を、デバイス上のファイルまたはZangetsuアカウントに保存してください。復元しても、既存のデータは追加されるだけで、削除されることはありません。",
+	"backupScreenBlurb": "ソース、リスト、設定を、デバイス上のファイルまたはAnimePlexアカウントに保存してください。復元しても、既存のデータは追加されるだけで、削除されることはありません。",
 	"includeInTheBackup": "バックアップに含める",
 	"sourcesAndRepos": "ソースとリポジトリ",
 	"installedSourcesAndRepoLinks": "インストール済みのソースとそのリポジトリへのリンク",
@@ -2897,7 +2897,7 @@
   "settingsPersonalisation": "カスタマイズ",
   "settingsGeneral": "一般",
   "settingsProfiles": "プロフィール",
-  "settingsAccountName": "Zangetsu アカウント",
+  "settingsAccountName": "AnimePlex アカウント",
   "settingsConnectedServices": "連携サービス",
   "settingsTvRemote": "テレビリモコン",
   "settingsPlayerAppearance": "プレーヤーの外観",

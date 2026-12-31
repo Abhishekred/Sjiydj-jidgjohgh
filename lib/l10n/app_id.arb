@@ -118,7 +118,7 @@
 	"settingsSectionAdvancedSummary": "DNS, privasi, log",
 	"settingsSectionAboutSummary": "Pembaruan, dukungan, versi",
 	"couldNotExportLogs": "Tidak dapat mengekspor log",
-	"logsShareSubject": "Log Zangetsu",
+	"logsShareSubject": "Log AnimePlex",
 	"signInSubtitle": "Sinkronkan daftar, riwayat & melanjutkan menonton",
 	"signInSubtitleTv": "Sinkronkan daftar & melanjutkan menonton",
 	"connections": "Koneksi",
@@ -379,12 +379,12 @@
 			}
 		}
 	},
-	"bootErrorTitle": "Zangetsu tidak selesai memulai",
+	"bootErrorTitle": "AnimePlex tidak selesai memulai",
 	"bootErrorBody": "Ada sesuatu yang tersimpan di perangkat ini yang membuatnya tidak bisa terbuka. Tidak ada yang hilang — akunmu dan semua yang tersinkron ke cloud tetap aman.",
 	"resetAppData": "Atur ulang data aplikasi",
 	"resetAppDataTitle": "Atur ulang data aplikasi?",
-	"resetAppDataBody": "Ini menghapus yang tersimpan Zangetsu di perangkat ini agar bisa mulai dari awal.\n\nAkunmu dan yang tersinkron ke cloud tidak disentuh — masuk lagi dan pustakamu kembali.",
-	"resetAppDataDone": "Tutup Zangetsu sepenuhnya lalu buka lagi.",
+	"resetAppDataBody": "Ini menghapus yang tersimpan AnimePlex di perangkat ini agar bisa mulai dari awal.\n\nAkunmu dan yang tersinkron ke cloud tidak disentuh — masuk lagi dan pustakamu kembali.",
+	"resetAppDataDone": "Tutup AnimePlex sepenuhnya lalu buka lagi.",
 	"detailsCopied": "Detail disalin — kirimkan ke kami",
 	"copyDetails": "Salin detail",
 	"goodToHaveYouHere": "Senang kamu di sini.",
@@ -1758,7 +1758,7 @@
 	"github": "GitHub",
 	"telegram": "Telegram",
 	"accentColourBlurb": "Warna sorotan yang dipakai di tombol, chip, progres, dan item terpilih.",
-	"appIconBlurb": "Ikon di layar berandamu. Zangetsu menutup diri saat kamu mengubahnya — Android harus mengganti entri launcher.",
+	"appIconBlurb": "Ikon di layar berandamu. AnimePlex menutup diri saat kamu mengubahnya — Android harus mengganti entri launcher.",
 	"useTheIcon": "Pakai ikon {label}?",
 	"@useTheIcon": {
 		"placeholders": {
@@ -1767,7 +1767,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Zangetsu akan menutup diri supaya Android bisa menerapkan ikon baru. Buka lagi dari layar berandamu setelahnya.\n\nKalau Zangetsu ada di folder atau dock, kamu mungkin perlu menambahkannya lagi.",
+	"useTheIconBody": "AnimePlex akan menutup diri supaya Android bisa menerapkan ikon baru. Buka lagi dari layar berandamu setelahnya.\n\nKalau AnimePlex ada di folder atau dock, kamu mungkin perlu menambahkannya lagi.",
 	"animRise": "Naik",
 	"animRiseDesc": "Naik dan memudar masuk",
 	"animFade": "Fade",
@@ -1820,7 +1820,7 @@
 		}
 	},
 	"noBackupFilesOnDevice": "Tidak ditemukan file cadangan di perangkat ini. Simpan dulu, atau pakai \"Pulihkan dari cloud\".",
-	"backupScreenBlurb": "Simpan sumber, daftar, dan pengaturanmu — ke file di perangkatmu atau ke akun Zangetsu-mu. Pemulihan hanya menambahkan kembali; tidak pernah menghapus yang sudah kamu punya.",
+	"backupScreenBlurb": "Simpan sumber, daftar, dan pengaturanmu — ke file di perangkatmu atau ke akun AnimePlex-mu. Pemulihan hanya menambahkan kembali; tidak pernah menghapus yang sudah kamu punya.",
 	"includeInTheBackup": "Masukkan ke cadangan",
 	"sourcesAndRepos": "Sumber & repo",
 	"installedSourcesAndRepoLinks": "Sumber terpasang dan tautan repo-nya",
@@ -1865,7 +1865,7 @@
 	"betaUpdateAvailable": "Pembaruan beta tersedia",
 	"updateAvailable": "Pembaruan tersedia",
 	"startingInstaller": "Memulai installer…",
-	"couldnTOpenInstaller": "Tidak bisa membuka installer. Aktifkan \"Pasang aplikasi tidak dikenal\" untuk Zangetsu di pengaturan sistem, lalu coba lagi.",
+	"couldnTOpenInstaller": "Tidak bisa membuka installer. Aktifkan \"Pasang aplikasi tidak dikenal\" untuk AnimePlex di pengaturan sistem, lalu coba lagi.",
 	"downloadFailedCheckConnection": "Unduhan gagal — cek koneksimu lalu coba lagi.",
 	"libraryIsntSavedReconnect": "Pustakamu belum tersimpan ke cloud, jadi keluar akan menghapusnya dari perangkat ini. Hubungkan kembali untuk mencadangkan dulu?",
 	"sessionExpiredEnterPassword": "Sesimu habis. Masukkan kata sandimu untuk menghubungkan kembali {account} dan menyinkronkan pustakamu.",
@@ -3048,7 +3048,7 @@
   "settingsPersonalisation": "Personalisasi",
   "settingsGeneral": "Umum",
   "settingsProfiles": "Profil",
-  "settingsAccountName": "Akun Zangetsu",
+  "settingsAccountName": "Akun AnimePlex",
   "settingsConnectedServices": "Layanan terhubung",
   "settingsTvRemote": "Remote TV",
   "settingsPlayerAppearance": "Tampilan pemutar",

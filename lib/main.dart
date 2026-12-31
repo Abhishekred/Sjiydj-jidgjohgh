@@ -98,53 +98,14 @@ bool _hadStoredAuthSession = false;
 String? _expectedAuthUserId;
 
 Future<AuthRouteDecision> _selectLaunchAuthRoute() async {
-  // Explicit build overrides are for staging and remain authoritative.
-  if (const bool.hasEnvironment('SUPABASE_URL')) {
-    return const AuthRouteDecision(AuthRoute.cloud, changed: false);
+  // Do not retain old VPS login routing on upgraded devices.
+  try {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.remove(AuthRouteResolver.cacheKey);
+  } catch (_) {
+    // The cloud-only route is fixed even when preferences are unavailable.
   }
-  while (true) {
-    final client = http.Client();
-    try {
-      return await AuthRouteResolver(
-        preferences: await SharedPreferences.getInstance(),
-        client: client,
-      ).resolve();
-    } catch (_) {
-      // An unreadable routing cache must never silently select the old authority.
-      final retry = Completer<void>();
-      runApp(
-        MaterialApp(
-          theme: ThemeData.dark(useMaterial3: true),
-          home: Scaffold(
-            body: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Connection settings unavailable'),
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'Connect to the internet and try again.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  FilledButton(
-                    onPressed: () {
-                      if (!retry.isCompleted) retry.complete();
-                    },
-                    child: const Text('Try again'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      await retry.future;
-    } finally {
-      client.close();
-    }
-  }
+  return const AuthRouteDecision(AuthRoute.cloud, changed: false);
 }
 
 Future<bool> _verifyLaunchAuthConnection() async {
@@ -907,7 +868,7 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
     // The intro animation is 1600ms, so anything past that is just dead
     // waiting. Give it a hair over (1700) so the logo lands, then go — used
     // to be 2000ms, which sat there doing nothing for ~400ms.
-    const minSplash = Duration(milliseconds: 1700);
+    const minSplash = Duration(milliseconds: 2400);
     if (elapsed < minSplash) await Future.delayed(minSplash - elapsed);
   }
 

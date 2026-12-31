@@ -1,7 +1,9 @@
+import 'environment.dart';
+
 /// Single source of truth for the product name. Final rename = one
 /// find/replace on the token `WATCH_APP` across the repo, plus a bundle-id
 /// rename (`flutter pub run rename` or manual android/ios edits).
-const String kAppName = 'Zangetsu';
+const String kAppName = 'AnimePlex';
 
 /// Running app version shown in Settings/About. Populated from the real build
 /// (PackageInfo) at boot so it never goes stale; this literal is just the
@@ -37,18 +39,18 @@ const String kDiscordInviteUrl = 'https://discord.gg/hey6vz9kg6';
 /// Only the public URL lives here. The Discord webhook stays on the Worker:
 /// this app is open source and its APK is public, so anything put in the app
 /// can be read straight back out of it.
-const String kLogIntakeUrl = 'https://zangetsu-logs.log-intake.workers.dev';
+const String kLogIntakeUrl = 'https://animeplex-logs.ttest.workers.dev';
 
 /// Public R2 manifest for the rotating profile-picker backdrops. The manifest
 /// contains up to three image filenames stored beside it in this bucket.
 const String kProfilePickerArtworkManifestUrl =
-    'https://avatars.zangetsu.online/profile-picker/manifest.json';
+    'https://pub-31b012ff212e4f15934133826c1d9570.r2.dev/profile-picker/manifest.json';
 
 /// Developer announcements feed (a plain JSON file in the public app repo).
 /// The app READS this on launch to show in-app announcements — never writes.
 /// Edit + push that file to broadcast a message to every user.
 const String kAnnouncementsUrl =
-    'https://raw.githubusercontent.com/Spyou/Zangetsu/main/announcements.json';
+    '${Environment.supabaseUrl}/rest/v1/app_announcements';
 
 /// TMDB API key for movie/TV trailer lookups (TrailerService). Anime trailers
 /// use AniList and need no key. Supply via `--dart-define=TMDB_API_KEY=...`,

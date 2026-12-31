@@ -118,7 +118,7 @@
 	"settingsSectionAdvancedSummary": "DNS, gizlilik, günlükler",
 	"settingsSectionAboutSummary": "Güncellemeler, destek, sürüm",
 	"couldNotExportLogs": "Günlükler dışa aktarılamadı",
-	"logsShareSubject": "Zangetsu günlükleri",
+	"logsShareSubject": "AnimePlex günlükleri",
 	"signInSubtitle": "Listeni, geçmişini ve izlemeye devam etme akışını eşitle",
 	"signInSubtitleTv": "Listeni ve izlemeye devam etme akışını eşitle",
 	"connections": "Bağlantılar",
@@ -379,12 +379,12 @@
 			}
 		}
 	},
-	"bootErrorTitle": "Zangetsu açılışını tamamlayamadı",
+	"bootErrorTitle": "AnimePlex açılışını tamamlayamadı",
 	"bootErrorBody": "Bu cihazda kayıtlı bir şey açılmasını engelliyor. Hiçbir şey kaybolmadı — hesabın ve buluta eşitlenen her şey güvende.",
 	"resetAppData": "Uygulama verilerini sıfırla",
 	"resetAppDataTitle": "Uygulama verileri sıfırlansın mı?",
-	"resetAppDataBody": "Zangetsu'nun bu cihazda kaydettiği her şeyi temizler, böylece sıfırdan başlar.\n\nHesabın ve buluta eşitlenen hiçbir şey etkilenmez — tekrar oturum aç, kitaplığın geri gelir.",
-	"resetAppDataDone": "Zangetsu'yu tamamen kapat ve yeniden aç.",
+	"resetAppDataBody": "AnimePlex'nun bu cihazda kaydettiği her şeyi temizler, böylece sıfırdan başlar.\n\nHesabın ve buluta eşitlenen hiçbir şey etkilenmez — tekrar oturum aç, kitaplığın geri gelir.",
+	"resetAppDataDone": "AnimePlex'yu tamamen kapat ve yeniden aç.",
 	"detailsCopied": "Ayrıntılar kopyalandı — bize gönder",
 	"copyDetails": "Ayrıntıları kopyala",
 	"goodToHaveYouHere": "Burada olduğuna sevindik.",
@@ -1758,7 +1758,7 @@
 	"github": "GitHub",
 	"telegram": "Telegram",
 	"accentColourBlurb": "Düğmelerde, etiketlerde, ilerlemede ve seçili öğelerde kullanılan vurgu rengi.",
-	"appIconBlurb": "Ana ekranındaki simge. Simgeyi değiştirince Zangetsu kapanır — Android başlatıcı girdisini değiştirmeli.",
+	"appIconBlurb": "Ana ekranındaki simge. Simgeyi değiştirince AnimePlex kapanır — Android başlatıcı girdisini değiştirmeli.",
 	"useTheIcon": "{label} simgesi kullanılsın mı?",
 	"@useTheIcon": {
 		"placeholders": {
@@ -1767,7 +1767,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Android yeni simgeyi uygulayabilsin diye Zangetsu kapanacak. Sonra ana ekranından yeniden aç.\n\nZangetsu bir klasörde ya da uygulama çubuğundaysa yeniden eklemen gerekebilir.",
+	"useTheIconBody": "Android yeni simgeyi uygulayabilsin diye AnimePlex kapanacak. Sonra ana ekranından yeniden aç.\n\nAnimePlex bir klasörde ya da uygulama çubuğundaysa yeniden eklemen gerekebilir.",
 	"animRise": "Yüksel",
 	"animRiseDesc": "Yukarı kalkar ve belirir",
 	"animFade": "Belir",
@@ -1820,7 +1820,7 @@
 		}
 	},
 	"noBackupFilesOnDevice": "Bu cihazda yedek dosyası bulunamadı. Önce bir tane kaydet ya da \"Buluttan geri yükle\"'yi kullan.",
-	"backupScreenBlurb": "Kaynaklarını, listeni ve ayarlarını kaydet — cihazındaki bir dosyaya ya da Zangetsu hesabına. Geri yükleme yalnızca geri ekler; elinde olanları asla silmez.",
+	"backupScreenBlurb": "Kaynaklarını, listeni ve ayarlarını kaydet — cihazındaki bir dosyaya ya da AnimePlex hesabına. Geri yükleme yalnızca geri ekler; elinde olanları asla silmez.",
 	"includeInTheBackup": "Yedeğe dahil et",
 	"sourcesAndRepos": "Kaynaklar ve depolar",
 	"installedSourcesAndRepoLinks": "Kurulu kaynaklar ve depo bağlantıları",
@@ -1865,7 +1865,7 @@
 	"betaUpdateAvailable": "Beta güncellemesi var",
 	"updateAvailable": "Güncelleme var",
 	"startingInstaller": "Kurulum sihirbazı başlatılıyor…",
-	"couldnTOpenInstaller": "Kurulum sihirbazı açılamadı. Sistem ayarlarında Zangetsu için \"Bilinmeyen uygulamaları yükle\"yi etkinleştir, sonra tekrar dene.",
+	"couldnTOpenInstaller": "Kurulum sihirbazı açılamadı. Sistem ayarlarında AnimePlex için \"Bilinmeyen uygulamaları yükle\"yi etkinleştir, sonra tekrar dene.",
 	"downloadFailedCheckConnection": "İndirme başarısız — bağlantını denetle ve tekrar dene.",
 	"libraryIsntSavedReconnect": "Kitaplığın henüz buluta kaydedilmedi, bu yüzden çıkınca bu cihazdan silinecek. Önce yedeklemek için yeniden bağlanılsın mı?",
 	"sessionExpiredEnterPassword": "Oturumun sona erdi. {account} hesabına yeniden bağlanıp kitaplığını eşitlemek için şifreni gir.",
@@ -3048,7 +3048,7 @@
   "settingsPersonalisation": "Kişiselleştirme",
   "settingsGeneral": "Genel",
   "settingsProfiles": "Profiller",
-  "settingsAccountName": "Zangetsu hesabı",
+  "settingsAccountName": "AnimePlex hesabı",
   "settingsConnectedServices": "Bağlı hizmetler",
   "settingsTvRemote": "TV kumandası",
   "settingsPlayerAppearance": "Oynatıcı görünümü",

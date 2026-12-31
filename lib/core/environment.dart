@@ -1,51 +1,25 @@
 /// Public compile-time application settings.
 class Environment {
-  static const String vpsAuthUrl = 'https://sb.zangetsu.online';
-  static const String vpsAuthAnonKey =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk0ODIwNzM3LCJleHAiOjIxMTAxODA3Mzd9.S8o9Tc1kJ3P2Af7rWDrjI6XghG21J7y_XINgB9iAg3w';
+  // Release endpoints are pinned: no build flag can point login to the old VPS.
+  static const String supabaseUrl =
+      'https://iwiujqjipotwvigvaaid.supabase.co';
+  static const String supabaseAnonKey =
+      'sb_publishable_A436wPL9-Bfc6mg4dtUkQQ_2WLkfY9t';
 
-  // Public Auth configuration. Override both values for staging builds.
-  static const String supabaseUrl = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: vpsAuthUrl,
-  );
-  static const String supabaseAnonKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
-    defaultValue: vpsAuthAnonKey,
-  );
-
-  // Keep saved sessions when the auth host changes.
+  // Separate AnimePlex Auth sessions from the legacy project's persisted tokens.
   static const String supabaseSessionStorageKey =
-      'sb-eogwzrlfoercfwcfwlmv-auth-token';
+      'sb-iwiujqjipotwvigvaaid-auth-token';
 
-  // Supabase issues auth tokens; all app cloud-data sync uses the VPS.
-  static const String vpsSyncUrl = String.fromEnvironment(
-    'VPS_SYNC_URL',
-    defaultValue: 'https://sync.zangetsu.online',
-  );
+  // Account data goes only to our Cloudflare Worker. No VPS_SYNC_URL override.
+  static const String vpsSyncUrl = 'https://animeplex-sync.ttest.workers.dev';
 
-  /// Password-reset landing page.
-  /// Password-reset landing. Supabase now drives reset (via the auth `site_url`,
-  /// which points at this same page); kept for reference. Not used by the
-  /// Supabase AuthCubit, which calls `resetPasswordForEmail`.
-  static const String passwordResetUrl = 'https://zangetsu.online/';
-
-  /// Base of the Zangetsu website (landing + reset + the share "open" page).
-  static const String siteBaseUrl = 'https://zangetsu.online';
-
-  /// Share links point here. The page opens the app if installed (via the
-  /// [openLinkScheme] scheme below), otherwise offers the download. Its domain
-  /// uses the same domain as the password-reset page.
+  // Owned release website; avoid legacy Zangetsu site for pairing/reset links.
+  static const String siteBaseUrl = 'https://abhishek.dpdns.org';
+  static const String passwordResetUrl = '$siteBaseUrl/reset-password/';
   static const String siteOpenUrl = '$siteBaseUrl/open/';
-
-  /// TV pairing page on the website. Used when someone opens a shared/https
-  /// pair link in a browser; the page can hand off to the app via
-  /// `zangetsu://pair`. App-facing TV QRs encode the deeplink directly.
   static const String sitePairUrl = '$siteBaseUrl/pair/';
 
-  /// The "open" page redirects to `zangetsu://open?…`; an installed app catches
-  /// it (see [OpenLinkService] + the Android manifest intent-filter).
-  static const String openLinkScheme = trackerRedirectScheme; // 'zangetsu'
+  static const String openLinkScheme = 'animeplex';
   static const String openLinkHost = 'open';
   static const String pairLinkHost = 'pair';
 

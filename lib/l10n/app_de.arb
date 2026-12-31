@@ -117,7 +117,7 @@
 	"settingsSectionAdvancedSummary": "DNS, Datenschutz, Logs",
 	"settingsSectionAboutSummary": "Updates, Support, Version",
 	"couldNotExportLogs": "Logs konnten nicht exportiert werden",
-	"logsShareSubject": "Zangetsu-Logs",
+	"logsShareSubject": "AnimePlex-Logs",
 	"signInSubtitle": "Liste, Verlauf & Weiterschauen synchronisieren",
 	"signInSubtitleTv": "Liste & Weiterschauen synchronisieren",
 	"connections": "Verbindungen",
@@ -360,12 +360,12 @@
 			}
 		}
 	},
-	"bootErrorTitle": "Zangetsu ist nicht fertig gestartet",
+	"bootErrorTitle": "AnimePlex ist nicht fertig gestartet",
 	"bootErrorBody": "Etwas auf diesem Gerät verhindert den Start. Nichts ist weg — dein Konto und alles in der Cloud sind sicher.",
 	"resetAppData": "App-Daten zurücksetzen",
 	"resetAppDataTitle": "App-Daten zurücksetzen?",
-	"resetAppDataBody": "Das löscht, was Zangetsu auf diesem Gerät gespeichert hat, damit es neu starten kann.\n\nDein Konto und alles in der Cloud bleiben unberührt — meld dich wieder an und deine Bibliothek ist da.",
-	"resetAppDataDone": "Schließe Zangetsu komplett und öffne es erneut.",
+	"resetAppDataBody": "Das löscht, was AnimePlex auf diesem Gerät gespeichert hat, damit es neu starten kann.\n\nDein Konto und alles in der Cloud bleiben unberührt — meld dich wieder an und deine Bibliothek ist da.",
+	"resetAppDataDone": "Schließe AnimePlex komplett und öffne es erneut.",
 	"detailsCopied": "Details kopiert — schick sie uns",
 	"copyDetails": "Details kopieren",
 	"goodToHaveYouHere": "Schön, dass du da bist.",
@@ -1686,7 +1686,7 @@
 	"github": "GitHub",
 	"telegram": "Telegramm",
 	"accentColourBlurb": "Die Hervorhebungsfarbe, die für Schaltflächen, Chips, Fortschrittsanzeigen und ausgewählte Elemente verwendet wird.",
-	"appIconBlurb": "Das Symbol auf Ihrem Startbildschirm. Zangetsu wird geschlossen, wenn Sie es ändern – Android muss den Launcher-Eintrag austauschen.",
+	"appIconBlurb": "Das Symbol auf Ihrem Startbildschirm. AnimePlex wird geschlossen, wenn Sie es ändern – Android muss den Launcher-Eintrag austauschen.",
 	"useTheIcon": "Das Symbol {label} verwenden?",
 	"@useTheIcon": {
 		"placeholders": {
@@ -1695,7 +1695,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Zangetsu wird geschlossen, damit Android das neue Symbol anwenden kann. Öffnen Sie es anschließend wieder von Ihrem Startbildschirm aus.\n\nFalls sich Zangetsu in einem Ordner oder im Dock befindet, müssen Sie es möglicherweise erneut hinzufügen.",
+	"useTheIconBody": "AnimePlex wird geschlossen, damit Android das neue Symbol anwenden kann. Öffnen Sie es anschließend wieder von Ihrem Startbildschirm aus.\n\nFalls sich AnimePlex in einem Ordner oder im Dock befindet, müssen Sie es möglicherweise erneut hinzufügen.",
 	"animRise": "Erheben",
 	"animRiseDesc": "Liftings und Fades in",
 	"animFade": "Verblassen",
@@ -1748,7 +1748,7 @@
 		}
 	},
 	"noBackupFilesOnDevice": "Auf diesem Gerät wurden keine Sicherungsdateien gefunden. Erstellen Sie zuerst eine Sicherungsdatei oder verwenden Sie die Option „Aus der Cloud wiederherstellen“.",
-	"backupScreenBlurb": "Speichern Sie Ihre Quellen, Listen und Einstellungen – entweder in einer Datei auf Ihrem Gerät oder in Ihrem Zangetsu-Konto. Durch das Wiederherstellen werden lediglich die gespeicherten Daten wiederhergestellt; bereits vorhandene Daten werden niemals gelöscht.",
+	"backupScreenBlurb": "Speichern Sie Ihre Quellen, Listen und Einstellungen – entweder in einer Datei auf Ihrem Gerät oder in Ihrem AnimePlex-Konto. Durch das Wiederherstellen werden lediglich die gespeicherten Daten wiederhergestellt; bereits vorhandene Daten werden niemals gelöscht.",
 	"includeInTheBackup": "In die Sicherung aufnehmen",
 	"sourcesAndRepos": "Quellen & Repositories",
 	"installedSourcesAndRepoLinks": "Installierte Quellen und ihre Repository-Links",
@@ -1793,7 +1793,7 @@
 	"betaUpdateAvailable": "Beta-Update verfügbar",
 	"updateAvailable": "Update verfügbar",
 	"startingInstaller": "Installationsprogramm wird gestartet…",
-	"couldnTOpenInstaller": "Das Installationsprogramm konnte nicht geöffnet werden. Aktivieren Sie in den Systemeinstellungen die Option „Unbekannte Apps installieren“ für Zangetsu und versuchen Sie es dann erneut.",
+	"couldnTOpenInstaller": "Das Installationsprogramm konnte nicht geöffnet werden. Aktivieren Sie in den Systemeinstellungen die Option „Unbekannte Apps installieren“ für AnimePlex und versuchen Sie es dann erneut.",
 	"downloadFailedCheckConnection": "Download fehlgeschlagen – überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
 	"libraryIsntSavedReconnect": "Ihre Bibliothek ist noch nicht in der Cloud gespeichert. Durch das Abmelden wird sie von diesem Gerät entfernt. Stellen Sie zuerst eine neue Verbindung her, um sie zu sichern.",
 	"sessionExpiredEnterPassword": "Ihre Sitzung ist abgelaufen. Geben Sie Ihr Passwort ein, um die Verbindung {account} wiederherzustellen und Ihre Bibliothek zu synchronisieren.",
@@ -2897,7 +2897,7 @@
   "settingsPersonalisation": "Personalisierung",
   "settingsGeneral": "Allgemein",
   "settingsProfiles": "Profile",
-  "settingsAccountName": "Zangetsu-Konto",
+  "settingsAccountName": "AnimePlex-Konto",
   "settingsConnectedServices": "Verbundene Dienste",
   "settingsTvRemote": "TV-Fernbedienung",
   "settingsPlayerAppearance": "Player-Darstellung",

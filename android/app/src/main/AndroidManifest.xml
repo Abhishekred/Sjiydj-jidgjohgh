@@ -159,7 +159,7 @@
                 <data android:scheme="zangetsu" android:host="simkl-auth"/>
                 <data android:scheme="zangetsu" android:host="mangabaka-auth"/>
                 <!-- Shared-title deep link: zangetsu://open?d=…&t=… (see OpenLinkService). -->
-                <data android:scheme="zangetsu" android:host="open"/>
+                <data android:scheme="animeplex" android:host="open"/>
                 <data android:scheme="zangetsu" android:host="room"/>
                 <!-- TV pairing QR: zangetsu://pair?code=… (see OpenLinkService). -->
                 <data android:scheme="zangetsu" android:host="pair"/>

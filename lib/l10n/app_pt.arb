@@ -118,7 +118,7 @@
 	"settingsSectionAdvancedSummary": "DNS, privacidade, logs",
 	"settingsSectionAboutSummary": "Atualizações, suporte, versão",
 	"couldNotExportLogs": "Não foi possível exportar os logs",
-	"logsShareSubject": "Logs do Zangetsu",
+	"logsShareSubject": "Logs do AnimePlex",
 	"signInSubtitle": "Sincronize sua lista, histórico e continuar assistindo",
 	"signInSubtitleTv": "Sincronize sua lista e continuar assistindo",
 	"connections": "Conexões",
@@ -379,12 +379,12 @@
 			}
 		}
 	},
-	"bootErrorTitle": "O Zangetsu não terminou de iniciar",
+	"bootErrorTitle": "O AnimePlex não terminou de iniciar",
 	"bootErrorBody": "Algo salvo neste dispositivo está impedindo que ele abra. Nada foi perdido — sua conta e o que está sincronizado na nuvem estão seguros.",
 	"resetAppData": "Redefinir dados do app",
 	"resetAppDataTitle": "Redefinir dados do app?",
-	"resetAppDataBody": "Isso apaga o que o Zangetsu salvou neste dispositivo para que ele comece do zero.\n\nSua conta e o que está sincronizado na nuvem não são afetados — entre novamente e sua biblioteca volta.",
-	"resetAppDataDone": "Feche o Zangetsu completamente e abra de novo.",
+	"resetAppDataBody": "Isso apaga o que o AnimePlex salvou neste dispositivo para que ele comece do zero.\n\nSua conta e o que está sincronizado na nuvem não são afetados — entre novamente e sua biblioteca volta.",
+	"resetAppDataDone": "Feche o AnimePlex completamente e abra de novo.",
 	"detailsCopied": "Detalhes copiados — envie para nós",
 	"copyDetails": "Copiar detalhes",
 	"goodToHaveYouHere": "Que bom ter você aqui.",
@@ -1758,7 +1758,7 @@
 	"github": "GitHub",
 	"telegram": "Telegram",
 	"accentColourBlurb": "A cor de destaque usada em botões, chips, progresso e itens selecionados.",
-	"appIconBlurb": "O ícone na sua tela inicial. O Zangetsu fecha quando você muda — o Android precisa trocar a entrada do launcher.",
+	"appIconBlurb": "O ícone na sua tela inicial. O AnimePlex fecha quando você muda — o Android precisa trocar a entrada do launcher.",
 	"useTheIcon": "Usar o ícone {label}?",
 	"@useTheIcon": {
 		"placeholders": {
@@ -1767,7 +1767,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "O Zangetsu vai fechar para que o Android possa aplicar o novo ícone. Abra de novo pela tela inicial depois.\n\nSe você tiver o Zangetsu em uma pasta ou dock, pode precisar adicioná-lo de novo.",
+	"useTheIconBody": "O AnimePlex vai fechar para que o Android possa aplicar o novo ícone. Abra de novo pela tela inicial depois.\n\nSe você tiver o AnimePlex em uma pasta ou dock, pode precisar adicioná-lo de novo.",
 	"animRise": "Subir",
 	"animRiseDesc": "Sobe e aparece suavemente",
 	"animFade": "Esmaecer",
@@ -1820,7 +1820,7 @@
 		}
 	},
 	"noBackupFilesOnDevice": "Nenhum arquivo de backup encontrado neste dispositivo. Salve um primeiro ou use \"Restaurar da nuvem\".",
-	"backupScreenBlurb": "Salve suas fontes, lista e configurações — em um arquivo do seu dispositivo ou na sua conta do Zangetsu. Restaurar só acrescenta itens de volta; nunca apaga o que você já tem.",
+	"backupScreenBlurb": "Salve suas fontes, lista e configurações — em um arquivo do seu dispositivo ou na sua conta do AnimePlex. Restaurar só acrescenta itens de volta; nunca apaga o que você já tem.",
 	"includeInTheBackup": "Incluir no backup",
 	"sourcesAndRepos": "Fontes e repos",
 	"installedSourcesAndRepoLinks": "Fontes instaladas e os links dos repos",
@@ -1865,7 +1865,7 @@
 	"betaUpdateAvailable": "Atualização beta disponível",
 	"updateAvailable": "Atualização disponível",
 	"startingInstaller": "Iniciando o instalador…",
-	"couldnTOpenInstaller": "Não foi possível abrir o instalador. Ative \"Instalar apps desconhecidos\" para o Zangetsu nas configurações do sistema e tente de novo.",
+	"couldnTOpenInstaller": "Não foi possível abrir o instalador. Ative \"Instalar apps desconhecidos\" para o AnimePlex nas configurações do sistema e tente de novo.",
 	"downloadFailedCheckConnection": "Falha no download — verifique sua conexão e tente de novo.",
 	"libraryIsntSavedReconnect": "Sua biblioteca ainda não foi salva na nuvem, então sair vai removê-la deste dispositivo. Reconectar para fazer o backup antes?",
 	"sessionExpiredEnterPassword": "Sua sessão expirou. Digite sua senha para reconectar {account} e sincronizar sua biblioteca.",
@@ -3048,7 +3048,7 @@
   "settingsPersonalisation": "Personalização",
   "settingsGeneral": "Geral",
   "settingsProfiles": "Perfis",
-  "settingsAccountName": "Conta Zangetsu",
+  "settingsAccountName": "Conta AnimePlex",
   "settingsConnectedServices": "Serviços conectados",
   "settingsTvRemote": "Controle remoto da TV",
   "settingsPlayerAppearance": "Aparência do player",

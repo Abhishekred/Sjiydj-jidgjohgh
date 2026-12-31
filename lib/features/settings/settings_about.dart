@@ -13,10 +13,9 @@ class AboutSettingsScreen extends StatefulWidget {
 }
 
 class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
-  static const String _websiteUrl = 'https://zangetsu.online';
+  static const String _websiteUrl = Environment.siteBaseUrl;
   static const String _telegramUrl = 'https://t.me/+9mQlsdvDlo83Mjk1';
   static const String _discordUrl = kDiscordInviteUrl;
-  static const String _githubUrl = 'https://github.com/Spyou/Zangetsu';
 
   final UpdateService _updateService = UpdateService();
   bool _betaUpdates = false;
@@ -78,7 +77,7 @@ class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
             icon: Icons.language_rounded,
             searchId: 'website',
             title: context.l10n.website,
-            subtitle: 'zangetsu.online',
+            subtitle: Uri.parse(_websiteUrl).host,
             onTap: () => _open(_websiteUrl),
           ),
           SettingsTile(
@@ -100,7 +99,7 @@ class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
             searchId: 'github',
             title: context.l10n.github,
             subtitle: context.l10n.viewTheSourceCode,
-            onTap: () => _open(_githubUrl),
+            onTap: () async => _open(await _updateService.repositoryUrl()),
           ),
         ],
       ),

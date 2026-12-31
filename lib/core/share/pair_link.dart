@@ -1,8 +1,7 @@
 import '../environment.dart';
-import '../supabase/auth_route.dart';
 
 /// Encodes TV pairing links and parses incoming pair URLs from either the
-/// website (`https://zangetsu.online/pair/…`) or the `zangetsu://pair` deeplink.
+/// website (`AnimePlex pairing site`) or the `zangetsu://pair` deeplink.
 class PairLink {
   const PairLink({
     this.code,
@@ -63,12 +62,16 @@ class PairLink {
     String? nonce,
     bool trackers = false,
     String? authority,
-  }) => {
-    'code': code,
-    if ((authority ?? AuthRoute.active.authority) == 'vps') 'auth': 'vps',
-    if (nonce != null && nonce.isNotEmpty) 'nonce': nonce,
-    if (trackers) 'trackers': '1',
-  };
+  }) {
+    if (authority != null && authority != 'cloud') {
+      throw ArgumentError.value(authority, 'authority', 'Cloud only');
+    }
+    return {
+      'code': code,
+      if (nonce != null && nonce.isNotEmpty) 'nonce': nonce,
+      if (trackers) 'trackers': '1',
+    };
+  }
 
   static String trackerWebLink({
     required String code,
@@ -90,7 +93,7 @@ class PairLink {
     if ((uri.queryParametersAll['auth']?.length ?? 0) > 1) return null;
     final q = uri.queryParameters;
     final authority = q['auth'] ?? 'cloud';
-    if (authority != 'cloud' && authority != 'vps') return null;
+    if (authority != 'cloud') return null;
     return PairLink(
       code: q['code'],
       nonce: q['nonce'],
@@ -105,7 +108,7 @@ class PairLink {
       return true;
     }
     final site = Uri.parse(Environment.sitePairUrl);
-    if ((uri.scheme == 'http' || uri.scheme == 'https') &&
+    if (uri.scheme == 'https' &&
         uri.host == site.host) {
       final path = uri.path.replaceAll(RegExp(r'/+$'), '');
       final sitePath = site.path.replaceAll(RegExp(r'/+$'), '');

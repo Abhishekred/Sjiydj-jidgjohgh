@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/environment.dart';
 import 'package:watch_app/core/share/pair_link.dart';
-import 'package:watch_app/core/supabase/auth_route.dart';
 
 void main() {
   const code = 'ABCD2345';
@@ -61,73 +60,19 @@ void main() {
       isNull,
     );
   });
-  test('VPS account and tracker links carry the selected authority', () {
-    for (final value in [
-      PairLink.qrData(code: code, authority: 'vps'),
-      PairLink.deepLink(code: code, authority: 'vps'),
-      PairLink.trackerWebLink(
-        code: code,
-        nonce: nonce,
-        tracker: 'anilist',
-        authority: 'vps',
-      ),
-    ]) {
-      expect(Uri.parse(value).queryParameters['auth'], 'vps');
-    }
-    expect(
-      Uri.parse(PairLink.qrData(code: code)).queryParameters['auth'],
-      'vps',
-    );
-    expect(
-      Uri.parse(
-        PairLink.qrData(code: code, authority: 'cloud'),
-      ).queryParameters.containsKey('auth'),
-      isFalse,
-    );
+  test('legacy VPS pairing cannot be generated or accepted', () {
+    expect(() => PairLink.qrData(code: code, authority: 'vps'), throwsArgumentError);
+    expect(() => PairLink.deepLink(code: code, authority: 'vps'), throwsArgumentError);
+    expect(() => PairLink.trackerWebLink(code: code, nonce: nonce, tracker: 'mal', authority: 'vps'), throwsArgumentError);
+    expect(PairLink.parse(Uri.parse('zangetsu://pair?code=$code&auth=vps')), isNull);
+    expect(PairLink.parse(Uri.parse('zangetsu://pair?code=$code&auth=vps&auth=cloud')), isNull);
+    expect(PairLink.parse(Uri.parse('zangetsu://pair?code=$code&auth=unknown')), isNull);
+    expect(PairLink.parse(Uri.parse('zangetsu://pair?code=$code'))!.authority, 'cloud');
   });
-
-  test('pair links retain authority and reject an unknown selector', () {
-    expect(
-      PairLink.parse(
-        Uri.parse('zangetsu://pair?code=$code&auth=vps'),
-      )!.authority,
-      'vps',
-    );
-    expect(
-      PairLink.parse(Uri.parse('zangetsu://pair?code=$code'))!.authority,
-      'cloud',
-    );
-    expect(
-      PairLink.parse(
-        Uri.parse('zangetsu://pair?code=$code&auth=vps&auth=cloud'),
-      ),
-      isNull,
-    );
-    expect(
-      PairLink.parse(Uri.parse('zangetsu://pair?code=$code&auth=unknown')),
-      isNull,
-    );
-  });
-
-  test('links use the launch authority without another settings request', () {
-    AuthRoute.active = const AuthRoute(
-      authority: 'vps',
-      generation: 2,
-      anonKey: 'public',
-    );
-    try {
-      expect(
-        Uri.parse(PairLink.deepLink(code: code)).queryParameters['auth'],
-        'vps',
-      );
-      expect(
-        Uri.parse(
-          PairLink.trackerWebLink(code: code, nonce: nonce, tracker: 'mal'),
-        ).queryParameters['auth'],
-        'vps',
-      );
-    } finally {
-      AuthRoute.active = AuthRoute.vps;
-    }
+  test('tracker web link uses the configured AnimePlex HTTPS website', () {
+    final uri = Uri.parse(PairLink.trackerWebLink(code: code, nonce: nonce, tracker: 'mal'));
+    expect(uri.scheme, 'https');
+    expect(uri.host, site.host);
+    expect(uri.queryParameters['auth'], isNull);
   });
 }

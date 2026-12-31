@@ -63,13 +63,13 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.spyou.watch_app"
+        applicationId = "com.animeplex_v1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resValue("string", "app_name", if (isNightly) "Zangetsu Nightly" else "Zangetsu")
+        resValue("string", "app_name", if (isNightly) "AnimePlex Nightly" else "AnimePlex")
         if (noDiscord) {
             externalNativeBuild {
                 cmake {
@@ -183,7 +183,9 @@ android {
         }
         release {
             if (isNightly) applicationIdSuffix = ".nightly"
-            signingConfig = if (hasReleaseKeystore)
+            signingConfig = if (System.getenv("ANIMEPLEX_UNSIGNED") == "1")
+                null
+            else if (hasReleaseKeystore)
                 signingConfigs.getByName("release")
             else
                 signingConfigs.getByName("debug")

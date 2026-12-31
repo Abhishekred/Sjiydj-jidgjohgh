@@ -1,0 +1,82 @@
+name: AnimePlex Bugs unsigned APK
+on:
+  push:
+    branches: [Bugs]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: animeplex-bugs-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref_name == 'Bugs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ZANGETSU_NO_DISCORD: '1'
+      ANIMEPLEX_UNSIGNED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure matching Firebase client (if available)
+        env:
+          FIREBASE_CONFIG: ${{ secrets.ANIMEPLEX_GOOGLE_SERVICES_JSON }}
+        run: |
+          python3 - <<'PY'
+          import os,json,pathlib
+          raw=os.environ.get('FIREBASE_CONFIG','')
+          if not raw.strip():
+              print('::warning::Firebase client config is not set in this repository; this artifact will not have Firebase enabled.')
+          else:
+              try:
+                  cfg=json.loads(raw)
+                  assert cfg['project_info']['project_id']=='animeplex-7361c'
+                  assert any(c['client_info']['android_client_info']['package_name']=='com.animeplex_v1' for c in cfg['client'])
+              except (ValueError,KeyError,TypeError,AssertionError):
+                  raise SystemExit('Firebase project/package mismatch')
+              pathlib.Path('android/app/google-services.json').write_text(raw)
+              print('AnimePlex Firebase client validated')
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.7'
+          channel: stable
+          cache: true
+      - name: Fetch dependencies
+        run: flutter pub get
+      - name: Verify auth, update delivery and splash
+        run: flutter test test/features/auth/auth_route_test.dart test/features/auth/session_storage_key_test.dart test/core/share/pair_link_test.dart test/core/announce/announcement_feed_test.dart test/core/update test/core/ui/splash_style_test.dart
+      - name: Prepare Android release
+        run: flutter build apk --release --target-platform android-arm64 --config-only
+      - name: Assemble unsigned release APK
+        run: cd android && ./gradlew --no-daemon --build-cache -Ptarget-platform=android-arm64 :app:assembleRelease
+      - name: Verify unsigned ARM64 and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(find build/app/outputs android/app/build/outputs -type f -name '*release-unsigned.apk' -print -quit 2>/dev/null || true)
+          test -n "$apk" && test -s "$apk"
+          unzip -tqq "$apk"
+          python3 - "$apk" <<'PY'
+          import zipfile,sys
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert {p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.endswith('.so')}=={'arm64-v8a'}
+          PY
+          sdk=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
+          aapt2=$(find "$sdk/build-tools" -maxdepth 2 -name aapt2 -type f | sort -V | tail -1)
+          "$aapt2" dump badging "$apk" | grep "package: name='com.animeplex_v1'"
+          signer=$(find "$sdk/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -1)
+          if "$signer" verify "$apk"; then echo 'Unexpected signed APK'; exit 1; fi
+          mkdir -p dist
+          cp "$apk" dist/AnimePlex-arm64-v8a-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnimePlex-Bugs-arm64-v8a-unsigned-${{ github.run_number }}
+          path: dist/AnimePlex-arm64-v8a-unsigned.apk
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

@@ -6,7 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive/hive.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
-    show AuthException, UserAttributes;
+    show AuthException, UserAttributes, SignOutScope;
 
 import '../../core/notify/push_service.dart';
 import '../../core/supabase/auth_user.dart';
@@ -163,7 +163,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   /// Hive box that caches the signed-in user (opened in [initDependencies]).
-  static const String cacheBoxName = 'auth_cache';
+  static const String cacheBoxName = 'auth_cache_animeplex_v1';
   static const String _userKey = 'user';
 
   Box? get _cache =>
@@ -340,10 +340,14 @@ class AuthCubit extends Cubit<AuthState> {
         password: password,
       );
       return await _emitFromCurrentUser();
-    } on AuthException {
-      emit(
-        state.copyWith(busy: false, error: () => 'Invalid email or password'),
-      );
+    } on AuthException catch (error) {
+      final banned = error.message.toLowerCase().contains('banned');
+      emit(state.copyWith(
+        busy: false,
+        error: () => banned
+            ? 'Account banned. Contact the administrator for the ban reason.'
+            : 'Invalid email or password',
+      ));
       return false;
     } catch (_) {
       emit(state.copyWith(busy: false, error: () => 'Authentication failed'));
@@ -405,16 +409,23 @@ class AuthCubit extends Cubit<AuthState> {
   Future<bool> signUp(String name, String email, String password) async {
     emit(state.copyWith(busy: true, error: () => null));
     try {
-      await _sb.client.auth.signUp(
+      final result = await _sb.client.auth.signUp(
         email: email,
         password: password,
         data: {'name': name},
       );
-      final authUser = _sb.client.auth.currentUser;
-      if (authUser == null) {
+      if (result.user == null) {
         emit(state.copyWith(busy: false, error: () => 'Sign up failed'));
         return false;
       }
+      // When Confirm email is enabled, Supabase creates the account but
+      // returns no session. Show confirmation instructions instead of falsely
+      // reporting a failed signup or attempting authenticated profile writes.
+      if (result.session == null) {
+        emit(state.copyWith(busy: false, error: () => null));
+        return true;
+      }
+      final authUser = result.user!;
       await _sb.client.from('profiles').upsert({
         'id': authUser.id,
         'display_name': name,
@@ -443,8 +454,10 @@ class AuthCubit extends Cubit<AuthState> {
   /// it works while signed out. Returns null on success, or an error message.
   Future<String?> sendRecovery(String email) async {
     try {
-      await _sb.client.auth.resetPasswordForEmail(email);
-      return null;
+      // The legacy GoTrue Site URL can redirect reset tokens to the old VPS.
+      // Fail closed until the new Supabase redirect allowlist and an
+      // AnimePlex-owned recovery page are verified.
+      return 'Password reset is temporarily unavailable. Please contact support.';
     } on AuthException catch (e) {
       return e.message;
     } catch (_) {
@@ -452,16 +465,38 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  bool _loggingOut = false;
+
   Future<void> logout() async {
-    await PushService.instance.unregisterAccount();
+    if (_loggingOut) return;
+    _loggingOut = true;
+    final owner = state.user?.id;
     try {
-      // The local session goes first; only the server call can be slow.
-      await _sb.client.auth.signOut().timeout(const Duration(seconds: 5));
-    } catch (_) {
-      /* ignore — clear locally regardless */
+      await PushService.instance.unregisterAccount().timeout(
+        const Duration(seconds: 4),
+        onTimeout: () {},
+      );
+      if (state.user?.id != owner) return;
+      final current = _sb.client.auth.currentSession?.user.id;
+      if (current != null && owner != null && current != owner) return;
+      try {
+        // The SDK removes the local session before revoking it on the server.
+        await _sb.client.auth.signOut(scope: SignOutScope.local)
+            .timeout(const Duration(seconds: 5));
+      } catch (_) {
+        // A failed server revoke must not block a completed local sign-out.
+      }
+      if (state.user?.id != null && state.user?.id != owner) return;
+      if (_sb.client.auth.currentSession != null) {
+        // Do not tell the rest of the app to wipe data while auth is still live.
+        emit(state.copyWith(error: () => 'Could not sign out. Please try again.'));
+        return;
+      }
+      _clearCachedUser();
+      if (!isClosed) emit(const AuthState(status: AuthStatus.unauthenticated));
+    } finally {
+      _loggingOut = false;
     }
-    _clearCachedUser();
-    emit(const AuthState(status: AuthStatus.unauthenticated));
   }
 
   Future<bool> updateName(String name) async {

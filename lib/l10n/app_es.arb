@@ -117,7 +117,7 @@
 	"settingsSectionAdvancedSummary": "DNS, privacidad, registros",
 	"settingsSectionAboutSummary": "Actualizaciones, soporte, versión",
 	"couldNotExportLogs": "No se pudieron exportar los registros",
-	"logsShareSubject": "Registros de Zangetsu",
+	"logsShareSubject": "Registros de AnimePlex",
 	"signInSubtitle": "Sincroniza tu lista, historial y sigue viendo",
 	"signInSubtitleTv": "Sincroniza tu lista y sigue viendo",
 	"connections": "Conexiones",
@@ -360,12 +360,12 @@
 			}
 		}
 	},
-	"bootErrorTitle": "Zangetsu no terminó de arrancar",
+	"bootErrorTitle": "AnimePlex no terminó de arrancar",
 	"bootErrorBody": "Algo guardado en este dispositivo impide que se abra. No se ha perdido nada — tu cuenta y lo sincronizado en la nube están a salvo.",
 	"resetAppData": "Borrar datos de la app",
 	"resetAppDataTitle": "¿Borrar datos de la app?",
-	"resetAppDataBody": "Esto borra lo que Zangetsu ha guardado en este dispositivo para que pueda empezar de cero.\n\nTu cuenta y lo sincronizado en la nube no se tocan — inicia sesión otra vez y tu biblioteca vuelve.",
-	"resetAppDataDone": "Cierra Zangetsu por completo y ábrelo otra vez.",
+	"resetAppDataBody": "Esto borra lo que AnimePlex ha guardado en este dispositivo para que pueda empezar de cero.\n\nTu cuenta y lo sincronizado en la nube no se tocan — inicia sesión otra vez y tu biblioteca vuelve.",
+	"resetAppDataDone": "Cierra AnimePlex por completo y ábrelo otra vez.",
 	"detailsCopied": "Detalles copiados — envíanoslos",
 	"copyDetails": "Copiar detalles",
 	"goodToHaveYouHere": "Qué bien tenerte aquí.",
@@ -1686,7 +1686,7 @@
 	"github": "GitHub",
 	"telegram": "Telegrama",
 	"accentColourBlurb": "El color de resaltado utilizado en botones, chips, progreso y elementos seleccionados.",
-	"appIconBlurb": "El icono en tu pantalla de inicio. Zangetsu se cierra cuando lo cambias: Android tiene que cambiar la entrada del lanzador.",
+	"appIconBlurb": "El icono en tu pantalla de inicio. AnimePlex se cierra cuando lo cambias: Android tiene que cambiar la entrada del lanzador.",
 	"useTheIcon": "¿Usar el icono {label} ?",
 	"@useTheIcon": {
 		"placeholders": {
@@ -1695,7 +1695,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Zangetsu se cerrará para que Android pueda aplicar el nuevo icono. Vuelve a abrirlo desde la pantalla de inicio.\n\nSi tienes Zangetsu en una carpeta o en el dock, es posible que tengas que añadirlo de nuevo.",
+	"useTheIconBody": "AnimePlex se cerrará para que Android pueda aplicar el nuevo icono. Vuelve a abrirlo desde la pantalla de inicio.\n\nSi tienes AnimePlex en una carpeta o en el dock, es posible que tengas que añadirlo de nuevo.",
 	"animRise": "Elevar  ",
 	"animRiseDesc": "Levanta y se desvanece",
 	"animFade": "Desteñir",
@@ -1748,7 +1748,7 @@
 		}
 	},
 	"noBackupFilesOnDevice": "No se encontraron archivos de copia de seguridad en este dispositivo. Primero, guarda uno o usa la opción \"Restaurar desde la nube\".",
-	"backupScreenBlurb": "Guarda tus fuentes, listas y ajustes en un archivo de tu dispositivo o en tu cuenta de Zangetsu. Al restaurar, solo se añaden los elementos; nunca se borra lo que ya tienes.",
+	"backupScreenBlurb": "Guarda tus fuentes, listas y ajustes en un archivo de tu dispositivo o en tu cuenta de AnimePlex. Al restaurar, solo se añaden los elementos; nunca se borra lo que ya tienes.",
 	"includeInTheBackup": "Incluir en la copia de seguridad",
 	"sourcesAndRepos": "Fuentes y repositorios",
 	"installedSourcesAndRepoLinks": "Fuentes instaladas y sus enlaces de repositorio",
@@ -1793,7 +1793,7 @@
 	"betaUpdateAvailable": "Actualización beta disponible",
 	"updateAvailable": "Actualización disponible",
 	"startingInstaller": "Iniciando el instalador…",
-	"couldnTOpenInstaller": "No se pudo abrir el instalador. Habilita la opción \"Instalar aplicaciones desconocidas\" para Zangetsu en la configuración del sistema y vuelve a intentarlo.",
+	"couldnTOpenInstaller": "No se pudo abrir el instalador. Habilita la opción \"Instalar aplicaciones desconocidas\" para AnimePlex en la configuración del sistema y vuelve a intentarlo.",
 	"downloadFailedCheckConnection": "La descarga ha fallado; comprueba tu conexión e inténtalo de nuevo.",
 	"libraryIsntSavedReconnect": "Tu biblioteca aún no se ha guardado en la nube, así que cerrar sesión la eliminará de este dispositivo. ¿Quieres volver a conectarte para hacer una copia de seguridad primero?",
 	"sessionExpiredEnterPassword": "Tu sesión ha caducado. Introduce tu contraseña para volver a conectarte {account} y sincronizar tu biblioteca.",
@@ -2897,7 +2897,7 @@
   "settingsPersonalisation": "Personalización",
   "settingsGeneral": "General",
   "settingsProfiles": "Perfiles",
-  "settingsAccountName": "Cuenta de Zangetsu",
+  "settingsAccountName": "Cuenta de AnimePlex",
   "settingsConnectedServices": "Servicios conectados",
   "settingsTvRemote": "Mando del televisor",
   "settingsPlayerAppearance": "Apariencia del reproductor",
