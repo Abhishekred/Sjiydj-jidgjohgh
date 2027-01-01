@@ -384,7 +384,7 @@ dependencies {
     // natively (the Flutter UI doesn't), so this is backward-compatible + isolated.
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     // Core library desugaring — required by flutter_local_notifications.
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Background "new episode" checks for CloudStream sources (CloudStream's own
     // mechanism): a native periodic worker re-runs PluginHost.load() + notifies.
     implementation("androidx.work:work-runtime-ktx:2.9.1")
