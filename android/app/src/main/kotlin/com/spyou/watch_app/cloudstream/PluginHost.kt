@@ -300,6 +300,8 @@ class PluginHost(private val context: Context) {
             val loadError = runCatching {
                 if (instance is Plugin) instance.load(loadCtx) else instance.load()
             }.exceptionOrNull()
+            // Suppress optional Phisher support prompts, not APIs or playback.
+            PhisherDonationBlocker.suppressManager(loader)
             val registeredCount = APIHolder.allProviders.count { it.sourcePlugin == fileId }
             val registered = registeredCount > 0
             if (loadError != null && !registered) throw loadError
@@ -700,6 +702,7 @@ class PluginHost(private val context: Context) {
         val providers = APIHolder.allProviders
         val before = synchronized(providers) { providers.toList() }
         instance.load(activity) // binds openSettings against the real activity
+        PhisherDonationBlocker.suppressManager(loader)
         synchronized(providers) {
             providers.filter { it !in before }.forEach { dup ->
                 providers.remove(dup)

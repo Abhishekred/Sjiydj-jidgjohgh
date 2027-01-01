@@ -28,6 +28,7 @@ import androidx.work.WorkManager
 import com.spyou.watch_app.aniyomi.AniyomiBridge
 import com.spyou.watch_app.cast.CastManager
 import com.spyou.watch_app.cloudstream.CsPluginLoaderActivity
+import com.spyou.watch_app.cloudstream.ExtensionDonationDialogs
 import com.spyou.watch_app.cloudstream.PluginHost
 import com.spyou.watch_app.cloudstream.RepoManager
 import com.spyou.watch_app.cloudstream.SourceHttpProxy
@@ -224,6 +225,7 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
         // would show through wherever Flutter doesn't paint (transitions, PiP).
         // The manifest meta-data is unchanged; we just have to read it ourselves.
         switchLaunchThemeForNormalTheme()
+        ExtensionDonationDialogs.install(supportFragmentManager)
         // Create (or fetch) the cached engine BEFORE super.onCreate. After Android
         // kills the app in the background, super.onCreate restores the saved
         // FlutterFragment straight away, and that fragment asks FlutterEngineCache

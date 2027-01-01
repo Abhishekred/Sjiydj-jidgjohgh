@@ -114,7 +114,7 @@ class _CommunitySheetState extends State<_CommunitySheet> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    'Join the Zangetsu community',
+                    'Original project community (Zangetsu)',
                     style: AppText.headline.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,

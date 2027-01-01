@@ -277,7 +277,7 @@ void main() {
     expect(find.text('Beta Show'), findsNothing);
     expect(find.text('Gamma Show'), findsOneWidget);
     // Back to the normal header, select mode over.
-    expect(find.text('Zangetsu List'), findsOneWidget);
+    expect(find.text('AnimePlex List'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
@@ -304,7 +304,7 @@ void main() {
     await t.tap(find.byIcon(Icons.close_rounded));
     await t.pumpAndSettle();
     expect(find.byType(PosterCard), findsNWidgets(3));
-    expect(find.text('Zangetsu List'), findsOneWidget);
+    expect(find.text('AnimePlex List'), findsOneWidget);
   });
 
   testWidgets('Back leaves select mode first and hands Back to the shell after', (
@@ -321,7 +321,7 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
-    expect(find.text('Zangetsu List'), findsOneWidget);
+    expect(find.text('AnimePlex List'), findsOneWidget);
     expect(find.byType(PosterCard), findsNWidgets(2));
     expect(shellBackIntercepted.value, isFalse);
   });
@@ -337,7 +337,7 @@ void main() {
     tab.value = DockTab.home;
     await t.pumpAndSettle();
 
-    expect(find.text('Zangetsu List'), findsOneWidget);
+    expect(find.text('AnimePlex List'), findsOneWidget);
     expect(shellBackIntercepted.value, isFalse);
   });
 }

@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import '../../core/repository/curated_catalogue.dart';
 
 class CatalogueImage extends StatelessWidget {
-  const CatalogueImage({super.key, required this.url, this.fallback});
+  const CatalogueImage({super.key, required this.url, this.fallback, this.headers});
   final String url;
   final String? fallback;
+  final Map<String, String>? headers;
   @override
   Widget build(BuildContext context) => Image.network(
     url,
+    headers: headers,
     fit: BoxFit.cover,
     width: double.infinity,
     height: double.infinity,
@@ -87,6 +89,7 @@ class CatalogueTile extends StatelessWidget {
                           ? title.backdrop
                           : title.poster,
                       fallback: title.poster,
+                      headers: hero && title.backdrop.isNotEmpty ? null : title.posterHeaders,
                     ),
                     if (title.language.isNotEmpty)
                       Positioned(

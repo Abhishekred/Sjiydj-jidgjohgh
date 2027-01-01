@@ -174,7 +174,7 @@ void main() {
     await open(tester, const DownloadsScreen(showBack: false));
     await choose(tester);
     expect(
-      find.text('No Zangetsu downloads found in this folder'),
+      find.text('No AnimePlex downloads found in this folder'),
       findsOneWidget,
     );
     await settleToast(tester);
@@ -207,7 +207,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, const DownloadLocationScreen());
     expect(
-      find.textContaining('Uninstalling Zangetsu deletes downloads'),
+      find.textContaining('Uninstalling AnimePlex deletes downloads'),
       findsOneWidget,
     );
   });
@@ -220,7 +220,7 @@ void main() {
       await open(tester, const DownloadLocationScreen());
       expect(find.text('Inside the app'), findsOneWidget);
       expect(
-        find.textContaining('Uninstalling Zangetsu deletes downloads'),
+        find.textContaining('Uninstalling AnimePlex deletes downloads'),
         findsOneWidget,
       );
 

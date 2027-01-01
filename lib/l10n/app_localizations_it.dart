@@ -351,7 +351,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get couldNotExportLogs => 'Impossibile esportare i log';
 
   @override
-  String get logsShareSubject => 'Log di Zangetsu';
+  String get logsShareSubject => 'Log di AnimePlex';
 
   @override
   String get signInSubtitle =>
@@ -427,7 +427,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get presenceButtonLabel => 'Button label';
 
   @override
-  String get presenceButtonLabelHint => 'Open in Zangetsu';
+  String get presenceButtonLabelHint => 'Open in AnimePlex';
 
   @override
   String get presenceShowWhenPaused => 'Show when paused';
@@ -1071,7 +1071,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get bootErrorTitle => 'Zangetsu non ha finito di avviarsi';
+  String get bootErrorTitle => 'AnimePlex non ha finito di avviarsi';
 
   @override
   String get bootErrorBody =>
@@ -1085,10 +1085,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get resetAppDataBody =>
-      'Questo cancella ciò che Zangetsu ha salvato su questo dispositivo così può ripartire da zero.\n\nIl tuo account e tutto ciò che è sul cloud non vengono toccati — accedi di nuovo e la libreria torna.';
+      'Questo cancella ciò che AnimePlex ha salvato su questo dispositivo così può ripartire da zero.\n\nIl tuo account e tutto ciò che è sul cloud non vengono toccati — accedi di nuovo e la libreria torna.';
 
   @override
-  String get resetAppDataDone => 'Chiudi Zangetsu del tutto e riaprilo.';
+  String get resetAppDataDone => 'Chiudi AnimePlex del tutto e riaprilo.';
 
   @override
   String get detailsCopied => 'Dettagli copiati — inviaceli';
@@ -1552,7 +1552,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get inAppMiniPlayerSubtitle =>
-      'Keep watching while browsing Zangetsu. Pinch to resize.';
+      'Keep watching while browsing AnimePlex. Pinch to resize.';
 
   @override
   String get autoPictureInPicture => 'Picture-in-picture auto';
@@ -2412,7 +2412,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get openZangetsuOnYourNphoneAndScan =>
-      'Apri Zangetsu sul tuo\\ntelefono e scansiona';
+      'Apri AnimePlex sul tuo\\ntelefono e scansiona';
 
   @override
   String get noApp => 'Niente app?';
@@ -2471,7 +2471,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String
   get onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR =>
-      'Nell’app Zangetsu sul telefono, apri\\n«Associa una TV» e inserisci questo codice — oppure scansiona il QR.';
+      'Nell’app AnimePlex sul telefono, apri\\n«Associa una TV» e inserisci questo codice — oppure scansiona il QR.';
 
   @override
   String get signingIn => 'Accesso…';
@@ -2497,7 +2497,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt =>
-      'Apri Zangetsu sulla TV e accedi con il telefono per vederlo.';
+      'Apri AnimePlex sulla TV e accedi con il telefono per vederlo.';
 
   @override
   String get abcd2345 => 'ABCD 2345';
@@ -2542,7 +2542,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get reopenZangetsuToSeeRestoredLibrarySources =>
-      'Riapri Zangetsu per vedere libreria e sorgenti ripristinate.';
+      'Riapri AnimePlex per vedere libreria e sorgenti ripristinate.';
 
   @override
   String get saveToAFile => 'Salva su file';
@@ -2764,7 +2764,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noSourcesInThisRepo => 'Nessuna sorgente in questo repo.';
 
   @override
-  String get zangetsuProviders => 'Provider Zangetsu';
+  String get zangetsuProviders => 'Provider AnimePlex';
 
   @override
   String get addRepo => 'Aggiungi repo';
@@ -2873,7 +2873,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Apri le impostazioni proprie di questa sorgente (es. server, lingua)';
 
   @override
-  String get addZangetsuRepo => 'Aggiungi repo Zangetsu';
+  String get addZangetsuRepo => 'Aggiungi repo AnimePlex';
 
   @override
   String get theProviderWillBeRemovedFromYourInstalledSources =>
@@ -4122,7 +4122,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get appIconBlurb =>
-      'L\'icona sulla schermata iniziale. Zangetsu si chiude quando la modifichi: Android deve sostituire la voce del launcher.';
+      'L\'icona sulla schermata iniziale. AnimePlex si chiude quando la modifichi: Android deve sostituire la voce del launcher.';
 
   @override
   String useTheIcon(String label) {
@@ -4131,7 +4131,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get useTheIconBody =>
-      'Zangetsu si chiuderà per consentire ad Android di applicare la nuova icona. Riaprilo dalla schermata iniziale in seguito.\n\nSe Zangetsu si trova in una cartella o nel dock, potrebbe essere necessario aggiungerlo nuovamente.';
+      'AnimePlex si chiuderà per consentire ad Android di applicare la nuova icona. Riaprilo dalla schermata iniziale in seguito.\n\nSe AnimePlex si trova in una cartella o nel dock, potrebbe essere necessario aggiungerlo nuovamente.';
 
   @override
   String get animRise => 'Salita';
@@ -4224,7 +4224,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get backupScreenBlurb =>
-      'Salva le tue fonti, l\'elenco e le impostazioni in un file sul tuo dispositivo o nel tuo account Zangetsu. Il ripristino aggiunge solo gli elementi, non elimina mai quelli già presenti.';
+      'Salva le tue fonti, l\'elenco e le impostazioni in un file sul tuo dispositivo o nel tuo account AnimePlex. Il ripristino aggiunge solo gli elementi, non elimina mai quelli già presenti.';
 
   @override
   String get includeInTheBackup => 'Includi nel backup';
@@ -4294,7 +4294,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get couldnTOpenInstaller =>
-      'Impossibile aprire il programma di installazione. Abilita l\'opzione \"Installa app sconosciute\" per Zangetsu nelle impostazioni di sistema, quindi riprova.';
+      'Impossibile aprire il programma di installazione. Abilita l\'opzione \"Installa app sconosciute\" per AnimePlex nelle impostazioni di sistema, quindi riprova.';
 
   @override
   String get downloadFailedCheckConnection =>
@@ -4459,7 +4459,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lnreader => 'LNReader';
 
   @override
-  String get zangetsu => 'Zangetsu';
+  String get zangetsu => 'AnimePlex';
 
   @override
   String get cloudStream => 'Flusso di nuvole';
@@ -5744,7 +5744,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get keepDownloadsPrivateSubtitle =>
-      'New video downloads stay inside Zangetsu instead of the Downloads folder. They are deleted when you uninstall Zangetsu. Chapters and exports are unaffected.';
+      'New video downloads stay inside AnimePlex instead of the Downloads folder. They are deleted when you uninstall AnimePlex. Chapters and exports are unaffected.';
 
   @override
   String get mangaPageTranslationTitle => 'Translate page';
@@ -5885,7 +5885,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mangaTranslationRestartRequiredMessage =>
-      'Close and reopen Zangetsu to finish setting up on-device OCR, then try again.';
+      'Close and reopen AnimePlex to finish setting up on-device OCR, then try again.';
 
   @override
   String get mangaTranslationSearchLanguages => 'Search languages';
@@ -6275,7 +6275,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsProfiles => 'Profili';
 
   @override
-  String get settingsAccountName => 'Account Zangetsu';
+  String get settingsAccountName => 'Account AnimePlex';
 
   @override
   String get settingsConnectedServices => 'Servizi collegati';
@@ -7449,7 +7449,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noDownloadsInFolder =>
-      'Nessun download di Zangetsu in questa cartella';
+      'Nessun download di AnimePlex in questa cartella';
 
   @override
   String get couldNotReadFolder =>
@@ -7457,11 +7457,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get filesStayAfterUninstall =>
-      'I file restano se disinstalli Zangetsu';
+      'I file restano se disinstalli AnimePlex';
 
   @override
   String get uninstallDeletesDownloads =>
-      'Disinstallando Zangetsu si eliminano i download salvati qui.';
+      'Disinstallando AnimePlex si eliminano i download salvati qui.';
 
   @override
   String get localTab => 'Locale';
@@ -7528,7 +7528,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get oldDownloadsComeBack =>
-      'Se la cartella contiene già download di Zangetsu, ricompaiono da soli.';
+      'Se la cartella contiene già download di AnimePlex, ricompaiono da soli.';
 
   @override
   String get localVideos => 'Video';

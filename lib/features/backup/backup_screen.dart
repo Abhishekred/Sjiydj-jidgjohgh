@@ -439,7 +439,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 child: Builder(
                   builder: (ctx) => Text(
                     'Save your sources, list and settings — to a file on your '
-                    'device or to your Zangetsu account. Restoring only adds '
+                    'device or to your AnimePlex account. Restoring only adds '
                     'things back; it never deletes what you already have.',
                     style: AppText.caption.copyWith(
                       color: SettingsPresentation.useMobile(ctx)

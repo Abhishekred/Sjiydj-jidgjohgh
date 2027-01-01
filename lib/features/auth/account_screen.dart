@@ -22,7 +22,7 @@ import 'reconnect.dart';
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
-  static const title = 'Zangetsu account';
+  static const title = 'AnimePlex account';
 
   static String statusLabel(BuildContext context, AuthState auth) =>
       auth.needsReconnect ? context.l10n.reconnectToSyncLibrary : 'Signed in';

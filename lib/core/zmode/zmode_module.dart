@@ -12,6 +12,7 @@ import '../playback/source_health_store.dart';
 import '../repository/catalogue_repository.dart';
 import '../repository/catalogue_router.dart';
 import '../repository/curated_catalogue.dart';
+import '../repository/auto_catalogue_feed.dart';
 import '../repository/source_repository.dart';
 import 'anilist_catalogue.dart';
 import 'mal_catalogue.dart';
@@ -68,6 +69,7 @@ Future<void> registerZangetsuMode(GetIt sl) async {
 
   final tmdb = TmdbCatalogue(TmdbCatalogue.dioGet(sl<Dio>()));
   sl.registerSingleton<CuratedCatalogue>(CuratedCatalogue(tmdb, sl<SourceMatcher>(), sl<SourceRepository>()));
+  sl.registerSingleton<AutoCatalogueFeed>(AutoCatalogueFeed(sl<SourceRepository>(), sl<CuratedCatalogue>()));
   sl.registerSingleton<MetadataRepository>(
     MetadataRepository(
       anilist: AniListCatalogue(

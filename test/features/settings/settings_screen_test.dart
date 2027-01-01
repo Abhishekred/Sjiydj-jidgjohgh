@@ -253,7 +253,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Zangetsu account'), findsOneWidget);
+    expect(find.text('AnimePlex account'), findsOneWidget);
     expect(find.text('Sign in to sync'), findsNWidgets(2));
     expect(find.text('Switch'), findsNothing, reason: 'only one profile');
     // Notifications is Android-only (its sole entry), so its category is absent
@@ -376,7 +376,7 @@ void main() {
 
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Zangetsu account'));
+      await tester.tap(find.text('AnimePlex account'));
       await tester.pumpAndSettle();
 
       expect(find.text('Not signed in'), findsOneWidget);

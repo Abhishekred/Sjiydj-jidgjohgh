@@ -193,7 +193,7 @@ final class DownloadActivityCoordinator {
     if native && ["downloading", "finalizing"].contains(status) { nativeIds.insert(id) }
     let old = last[id]?.0
     let state = DownloadActivityAttributes.ContentState(
-      title: data["title"] as? String ?? old?.title ?? "Zangetsu",
+      title: data["title"] as? String ?? old?.title ?? "AnimePlex",
       subtitle: data["subtitle"] as? String ?? old?.subtitle ?? "",
       status: status, progress: (data["progress"] as? NSNumber)?.doubleValue
     )

@@ -239,7 +239,7 @@ void main() {
   test('Nuvio rows get their own tab, not the Zangetsu one', () {
     const own = (id: 'js1', label: 'Own', repo: null, icon: null);
     final tabs = ecosystemTabs([own, extra]);
-    expect(tabs.map((t) => t.title), ['Zangetsu', 'Nuvio Plugins']);
+    expect(tabs.map((t) => t.title), ['AnimePlex', 'Nuvio Plugins']);
     expect(tabs.first.rows, [own]);
     expect(tabs.last.rows, [extra]);
   });

@@ -208,11 +208,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Zangetsu account'), findsOneWidget);
+    expect(find.text('AnimePlex account'), findsOneWidget);
     // Says so on the row, and opens the account page.
     expect(find.text('Sign in'), findsOneWidget);
 
-    await tester.tap(find.text('Zangetsu account'));
+    await tester.tap(find.text('AnimePlex account'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AccountScreen), findsOneWidget);
@@ -280,7 +280,7 @@ void main() {
     expect(find.text('Profiles'), findsOneWidget);
 
     for (final (category, row) in const [
-      ('Sources', 'Zangetsu providers'),
+      ('Sources', 'AnimePlex providers'),
       ('Playback', 'Default quality'),
       ('Subtitles', 'Subtitle style'),
       ('Storage', 'Clear provider cache'),
@@ -305,7 +305,7 @@ void main() {
     expect(focusedRow(), 'Profiles');
     expect(shellBackIntercepted.value, isTrue);
     await press(tester, down);
-    expect(focusedRow(), 'Zangetsu account');
+    expect(focusedRow(), 'AnimePlex account');
     await press(tester, left);
     expect(focusedRow(), 'Account');
     expect(shellBackIntercepted.value, isFalse);
@@ -555,7 +555,7 @@ void main() {
 
       expect(find.text('Sync library to cloud'), findsNothing);
       expect(find.text('Backup & Restore'), findsNothing);
-      await tester.tap(find.text('Zangetsu account'));
+      await tester.tap(find.text('AnimePlex account'));
       await tester.pumpAndSettle();
 
       expect(find.text('Sync library to cloud'), findsOneWidget);

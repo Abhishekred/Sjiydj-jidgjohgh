@@ -10,6 +10,9 @@ import '../../core/di/injector.dart';
 import '../../core/admin/catalogue_ui_config.dart';
 import '../../core/admin/catalogue_ui_sync.dart';
 import '../../core/repository/curated_catalogue.dart';
+import '../../core/repository/auto_catalogue_feed.dart';
+import '../../core/admin/user_runtime_controls.dart';
+import '../../core/profiles/viewer_profile.dart';
 import '../detail/detail_screen.dart';
 import 'catalogue_art.dart';
 
@@ -37,7 +40,47 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   Timer? _uiPoll;
   CatalogueUiConfig get ui => CatalogueUiConfig.current.value;
   void _uiChanged() { if (mounted) setState(() {}); }
-  List<CuratedTitle> series = [], trending = [], movies = [], matches = [];
+  List<CuratedTitle> _manualSeries = [], trending = [], _manualMovies = [], matches = [];
+  List<CuratedTitle> _automatic = [];
+  bool _autoLoading = false;
+  String? _autoScope;
+  String get _profileId => sl.isRegistered<ViewerProfileStore>()
+      ? sl<ViewerProfileStore>().dataProfileId : 'default';
+  bool _matchesQuery(CuratedTitle item, String term) =>
+      item.name.toLowerCase().contains(term.toLowerCase());
+  List<CuratedTitle> _merge(List<CuratedTitle> manual, {bool? isSeries, String? term}) {
+    final result = <CuratedTitle>[...manual];
+    if (platform != null) return result; // Provider rows have no OTT platform label.
+    for (final auto in _automatic) {
+      if ((isSeries != null && auto.series != isSeries) ||
+          !_matchesQuery(auto, term ?? query) ||
+          !UserRuntimeControls.maySelect(auto.item.sourceId) ||
+          result.any((p) => catalogueDuplicate(p, auto))) continue;
+      result.add(auto);
+    }
+    return result;
+  }
+  List<CuratedTitle> get series => _merge(_manualSeries, isSeries: true);
+  List<CuratedTitle> get movies => _merge(_manualMovies, isSeries: false);
+
+  Future<void> _refreshAutomatic({bool force = false}) async {
+    if (!sl.isRegistered<AutoCatalogueFeed>() || !widget.active || _autoLoading) return;
+    final scope = _profileId;
+    if (_autoScope != scope) {
+      _automatic = [];
+      _autoScope = scope;
+    }
+    if (!mounted) return;
+    setState(() => _autoLoading = true);
+    try {
+      final items = await sl<AutoCatalogueFeed>().refresh(force: force, profileId: scope);
+      if (mounted && _profileId == scope) setState(() => _automatic = items);
+    } catch (_) {
+      // Manual catalogue remains available when provider refresh is offline.
+    } finally {
+      if (mounted) setState(() => _autoLoading = false);
+    }
+  }
   List<String> platforms = [];
   String? platform;
   String query = '';
@@ -58,6 +101,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     _uiPoll = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted && widget.active && ModalRoute.of(context)?.isCurrent == true) {
         unawaited(CatalogueUiSync.refresh());
+        unawaited(_refreshAutomatic());
       }
     });
     reload();
@@ -67,7 +111,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   void didUpdateWidget(covariant CatalogueScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.active && !oldWidget.active) {
-      unawaited(CatalogueUiSync.refresh());
+      unawaited(reload());
     }
   }
 
@@ -112,13 +156,14 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       }
       setState(() {
         platforms = labels;
-        series = shows;
+        _manualSeries = shows;
         trending = banners;
-        movies = films.take(pageSize).toList();
-        offset = movies.length;
+        _manualMovies = films.take(pageSize).toList();
+        offset = _manualMovies.length;
         more = films.length > pageSize;
         loading = false;
       });
+      unawaited(_refreshAutomatic(force: platform == null && query.isEmpty));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) nearEnd();
       });
@@ -153,10 +198,10 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       );
       if (!mounted || version != generation) return;
       final items = batch.take(pageSize).toList();
-      final ids = movies.map((t) => t.tmdbId).toSet();
+      final ids = _manualMovies.map((t) => t.tmdbId).toSet();
       setState(() {
         offset += items.length;
-        movies.addAll(items.where((t) => ids.add(t.tmdbId)));
+        _manualMovies.addAll(items.where((t) => ids.add(t.tmdbId)));
         more = batch.length > pageSize;
         paging = false;
       });
@@ -191,7 +236,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
         );
         if (mounted && version == searchGeneration)
           setState(() {
-            matches = result;
+            matches = _merge(result, term: term).take(30).toList();
             finding = false;
           });
       } catch (_) {
@@ -225,6 +270,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   void open(CuratedTitle title) {
+    if (title.automatic && !UserRuntimeControls.maySelect(title.item.sourceId)) return;
     if (searching) hideSearch();
     Navigator.of(context).push(DetailScreen.route(title.item));
   }
@@ -458,7 +504,9 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                               ),
                             ),
                           ],
-                          if (series.isEmpty &&
+                          if (_autoLoading && platform == null && query.isEmpty)
+                            status('Checking for latest titles…'),
+                          if (!_autoLoading && series.isEmpty &&
                               movies.isEmpty &&
                               trending.isEmpty)
                             status(

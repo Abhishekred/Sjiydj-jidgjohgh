@@ -1318,7 +1318,7 @@ class _ShareCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('LAST 12 WEEKS', style: t(10, c: _dim, ls: 1)),
-                  Text('ZANGETSU.ONLINE', style: t(10, c: _dim, ls: 1)),
+                  Text('ANIMEPLEX', style: t(10, c: _dim, ls: 1)),
                 ],
               ),
             ],

@@ -135,7 +135,7 @@ void main() {
       const MaterialApp(home: ZangetsuSourcesScreen(openToRepos: true)),
     );
     await tester.pump();
-    await tester.tap(find.text('Add Zangetsu repo'));
+    await tester.tap(find.text('Add AnimePlex repo'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }

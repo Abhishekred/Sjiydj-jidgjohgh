@@ -30,7 +30,7 @@ class DownloadNotificationsTest {
         assertEquals("Fixture show", notification.extras.getCharSequence(Notification.EXTRA_TITLE))
         assertEquals(68, notification.extras.getInt(Notification.EXTRA_PROGRESS))
         assertEquals(Notification.VISIBILITY_PRIVATE, notification.visibility)
-        assertEquals("Zangetsu", notification.publicVersion.extras.getCharSequence(Notification.EXTRA_TITLE))
+        assertEquals("AnimePlex", notification.publicVersion.extras.getCharSequence(Notification.EXTRA_TITLE))
         assertFalse(notification.extras.getBoolean("android.requestPromotedOngoing"))
         assertEquals(listOf("Pause", "Cancel", "Downloads"), notification.actions.map { it.title.toString() })
     }

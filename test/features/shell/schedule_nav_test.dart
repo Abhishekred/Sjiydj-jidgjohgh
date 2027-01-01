@@ -924,7 +924,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: sheet, matching: find.text('Zangetsu')),
+      find.descendant(of: sheet, matching: find.text('AnimePlex')),
       findsOneWidget,
     );
     expect(

@@ -21,7 +21,21 @@ class CuratedTitle {
       language = row['language_badge'] as String? ?? '',
       backdrop = row['backdrop_url'] as String? ?? '',
       rating = (row['rating'] as num?)?.toDouble(),
-      providers = List<String>.from(row['provider_ids'] as List);
+      providers = List<String>.from(row['provider_ids'] as List),
+      providerItem = null;
+
+  CuratedTitle.fromProvider(MediaItem media, {required this.series})
+    : tmdbId = media.tmdbId ?? 0,
+      name = media.title, poster = media.cover ?? '',
+      language = media.quality ?? media.dubBadge ?? '',
+      backdrop = media.banner ?? '',
+      rating = media.score == null ? null : media.score! / 10,
+      providers = [media.sourceId],
+      providerItem = media;
+
+  final MediaItem? providerItem;
+  bool get automatic => providerItem != null;
+  Map<String, String>? get posterHeaders => providerItem?.coverHeaders;
 
   final bool series;
   final int tmdbId;
@@ -29,10 +43,10 @@ class CuratedTitle {
   final double? rating;
   final List<String> providers;
 
-  String get url => 'apcatalog://${series ? 'series' : 'movie'}/$tmdbId';
+  String get url => providerItem?.url ?? 'apcatalog://${series ? 'series' : 'movie'}/$tmdbId';
   ZCanonical get canonical =>
       ZCanonical(series ? ZKind.tv : ZKind.movie, 'tmdb:$tmdbId');
-  MediaItem get item => MediaItem(
+  MediaItem get item => providerItem ?? MediaItem(
     id: url,
     title: name,
     cover: poster,

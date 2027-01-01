@@ -75,7 +75,7 @@ void main() {
   }
 
   Future<void> openStaff(WidgetTester tester) async {
-    final tab = find.text('Zangetsu Staff');
+    final tab = find.text('AnimePlex Staff');
     await tester.ensureVisible(tab);
     await tester.tap(tab);
     await tester.pumpAndSettle();
@@ -129,7 +129,7 @@ void main() {
   testWidgets('a moderator has no Log tab', (tester) async {
     await openModeration(tester, 'mod');
     expect(find.text('Log'), findsNothing);
-    expect(find.text('Zangetsu Staff'), findsOneWidget);
+    expect(find.text('AnimePlex Staff'), findsOneWidget);
   });
 
   testWidgets('staff: admins and moderators first, comment controls last', (

@@ -110,7 +110,7 @@ final class RemoteMediaSession {
         boolean playing = state.optBoolean("playing");
         int status = state.optBoolean("buffering") ? PlaybackState.STATE_BUFFERING : playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED;
         session.setMetadata(new MediaMetadata.Builder()
-            .putString(MediaMetadata.METADATA_KEY_TITLE, state.optString("title", "Zangetsu"))
+            .putString(MediaMetadata.METADATA_KEY_TITLE, state.optString("title", "AnimePlex"))
             .putString(MediaMetadata.METADATA_KEY_ARTIST, state.optString("episodeLabel", "Playing on TV"))
             .putLong(MediaMetadata.METADATA_KEY_DURATION, state.optLong("durationMs", 0)).build());
         session.setPlaybackState(new PlaybackState.Builder()

@@ -45,7 +45,7 @@ class RemoteCompanionBridge(activity: Activity) {
     /** Application context used for sockets, prefs and services; safe to keep for the app's life. */
     private val context = activity.applicationContext
     /** The visible activity, needed for permission prompts and settings screens; throws if none. */
-    private val activity: Activity get() = ui.get() ?: error("Open Zangetsu to change this setting.")
+    private val activity: Activity get() = ui.get() ?: error("Open AnimePlex to change this setting.")
     /** True while any transport is opening; stops the maintenance loop from starting another. */
     @Volatile private var connecting = false
     /** When the last companion request went out; the loop only polls state after 1.5 s of quiet. */

@@ -25,7 +25,7 @@ internal class DownloadNotifications(private val context: Context) {
     internal data class Transfer(
         val id: String,
         val engine: String,
-        val title: String = "Zangetsu",
+        val title: String = "AnimePlex",
         val subtitle: String = "",
         val state: String = "queued",
         val progress: Double? = null,
@@ -190,7 +190,7 @@ internal class DownloadNotifications(private val context: Context) {
         val title = when {
             selected != null -> selected.title
             available.size > 1 -> context.getString(R.string.dl_n_items, available.size)
-            else -> "Zangetsu"
+            else -> "AnimePlex"
         }
         val state = selected?.state ?: "downloading"
         val percent = percent(selected)
@@ -207,7 +207,7 @@ internal class DownloadNotifications(private val context: Context) {
         val ongoing = foregroundIds.isNotEmpty() || state == "downloading"
         val publicVersion = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Zangetsu")
+            .setContentTitle("AnimePlex")
             .setContentText(context.getString(R.string.dl_activity))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()

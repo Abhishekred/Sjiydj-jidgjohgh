@@ -115,7 +115,7 @@ public class RemoteConnectionService extends Service {
     /** Builds contextual notification controls from live HID/companion availability. */
     private Notification notification() {
         Notification.Builder result = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
-        result.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(isConnected() ? name(target) : "Zangetsu")
+        result.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(isConnected() ? name(target) : "AnimePlex")
             .setContentText(detail).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
             .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         RemoteCompanionBridge bridge = RemoteCompanionBridge.Companion.getShared();
@@ -165,7 +165,7 @@ public class RemoteConnectionService extends Service {
         if (Arrays.asList("REWIND", "PLAY_PAUSE", "FORWARD", "VOLUME_DOWN", "VOLUME_UP").contains(command)) {
             RemoteCompanionBridge bridge = RemoteCompanionBridge.Companion.getShared();
             if (bridge != null) bridge.notificationControl(command);
-            else status("Open Zangetsu to reconnect");
+            else status("Open AnimePlex to reconnect");
         }
         ensure();
         return START_NOT_STICKY;

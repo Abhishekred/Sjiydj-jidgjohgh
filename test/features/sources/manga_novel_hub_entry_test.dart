@@ -161,7 +161,7 @@ void main() {
     ) async {
       await pump(tester);
 
-      expect(find.text('Zangetsu'), findsOneWidget);
+      expect(find.text('AnimePlex'), findsOneWidget);
       // All 3, unfiltered: on its row and as the page's total.
       expect(find.text('3 sources'), findsNWidgets(2));
     });
@@ -193,7 +193,7 @@ void main() {
       (tester) async {
         await pump(tester);
 
-        await tester.tap(find.text('Zangetsu'));
+        await tester.tap(find.text('AnimePlex'));
         await tester.pumpAndSettle();
 
         expect(find.text('Anime One'), findsOneWidget);

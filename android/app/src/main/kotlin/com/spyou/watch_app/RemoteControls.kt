@@ -82,7 +82,7 @@ class RemoteControls(private val bridge: RemoteCompanionBridge, private val cont
                     override fun success(value: Any?) {
                         val current = JSONObject(value as String)
                         if (current.optBoolean("active") && current.optBoolean("playerForeground")) bridge.sendCompanion(request, result)
-                        else result.error("playback", "Open playback in Zangetsu on the TV to use this control.", null)
+                        else result.error("playback", "Open playback in AnimePlex on the TV to use this control.", null)
                     }
                     override fun error(code: String, message: String?, details: Any?) { result.error(code, message, details) }
                     override fun notImplemented() { result.notImplemented() }
@@ -110,7 +110,7 @@ class RemoteControls(private val bridge: RemoteCompanionBridge, private val cont
                 "volumeUp", "volumeDown" -> JSONObject().put("action", "systemVolume").put("direction", if(key == "volumeUp") 1 else -1)
                 "mute" -> JSONObject().put("action", "systemMute")
                 "up", "down", "left", "right", "ok", "back", "menu", "escape" -> JSONObject().put("action", "key").put("value", key)
-                else -> error("Connect Bluetooth to use this control outside Zangetsu.")
+                else -> error("Connect Bluetooth to use this control outside AnimePlex.")
             }
             bridge.sendCompanion(request, result)
             if (press && key in listOf("up", "down", "left", "right", "volumeUp", "volumeDown")) {

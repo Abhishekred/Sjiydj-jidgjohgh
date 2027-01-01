@@ -303,9 +303,17 @@ class _OnbBrandPageState extends State<OnbBrandPage>
             order: 1,
             child: FractionallySizedBox(
               widthFactor: 0.62,
-              child: Image.asset(
-                'assets/icon/wordmark.png',
-                fit: BoxFit.contain,
+              child: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'AnimePlex',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 38,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
+                ),
               ),
             ),
           ),
@@ -341,7 +349,17 @@ class _LogoRow extends StatelessWidget {
       const SizedBox(width: 10),
       SizedBox(
         width: 120,
-        child: Image.asset('assets/icon/wordmark.png', fit: BoxFit.contain),
+        child: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            'AnimePlex',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 23,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
       ),
     ],
   );
