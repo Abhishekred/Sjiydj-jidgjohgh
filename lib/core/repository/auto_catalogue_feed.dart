@@ -79,7 +79,7 @@ List<CuratedTitle> rankAutoCatalogue(
         if ((media.type != ProviderType.movie && media.type != ProviderType.anime) || media.isAdult ||
             media.title.trim().isEmpty || media.url.trim().isEmpty ||
             (media.cover ?? '').trim().isEmpty || !allowedSource(media.sourceId)) continue;
-        ranked.add((title: CuratedTitle.fromProvider(media, series: _series(media, row.title)),
+        ranked.add((title: CuratedTitle.fromProvider(media, series: _series(media, row.title), feedRank: tier),
           tier: tier, position: i, index: index++));
       }
     }

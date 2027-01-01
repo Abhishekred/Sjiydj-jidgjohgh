@@ -53,6 +53,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   void _uiChanged() { if (mounted) setState(() {}); }
   List<CuratedTitle> _manualSeries = [], trending = [], _manualMovies = [], matches = [];
   List<CuratedTitle> _automatic = [];
+  List<CuratedTitle> _queryMetadata = [];
   bool _autoLoading = false;
   bool _startupChecked = false;
   String? _autoScope;
@@ -60,21 +61,47 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       ? sl<ViewerProfileStore>().dataProfileId : 'default';
   bool _matchesQuery(CuratedTitle item, String term) =>
       item.name.toLowerCase().contains(term.toLowerCase());
-  List<CuratedTitle> _merge(List<CuratedTitle> manual, {bool? isSeries, String? term}) {
+  List<CuratedTitle> _merge(List<CuratedTitle> manual, {bool? isSeries, String? term,
+      List<CuratedTitle> metadata = const []}) {
     final seen = CatalogueIdentityIndex();
-    final result = <CuratedTitle>[for (final title in manual) if (seen.add(title)) title];
-    if (platform != null) return result; // Provider rows have no OTT platform label.
-    for (final auto in _automatic) {
-      if ((isSeries != null && auto.series != isSeries) ||
-          !_matchesQuery(auto, term ?? query) ||
-          !UserRuntimeControls.maySelect(auto.item.sourceId) ||
-          !seen.add(auto)) continue;
-      result.add(auto);
+    final curated = <CuratedTitle>[for (final title in manual) if (seen.add(title)) title];
+    final autoTitles = <CuratedTitle>[];
+    final remote = <CuratedTitle>[];
+    final q = term ?? query;
+    if (platform == null) {
+      for (final auto in _automatic) {
+        if ((isSeries != null && auto.series != isSeries) ||
+            !_matchesQuery(auto, q) ||
+            !UserRuntimeControls.maySelect(auto.item.sourceId) ||
+            !seen.add(auto)) continue;
+        autoTitles.add(auto);
+      }
     }
-    return result;
+    for (final item in metadata) {
+      if ((isSeries != null && item.series != isSeries) || !seen.add(item)) continue;
+      remote.add(item);
+    }
+    // Manual identities remain authoritative; the freshest provider titles
+    // get the first visible positions rather than a permanent pinned title.
+    if (q.isEmpty && platform == null) return [
+      ...autoTitles.where((t) => t.feedRank <= 1),
+      ...curated,
+      ...autoTitles.where((t) => t.feedRank > 1),
+    ];
+    return [...curated, ...autoTitles, ...remote];
   }
-  List<CuratedTitle> get series => _merge(_manualSeries, isSeries: true);
-  List<CuratedTitle> get movies => _merge(_manualMovies, isSeries: false);
+  List<CuratedTitle> get series => _merge(_manualSeries, isSeries: true, metadata: _queryMetadata);
+  List<CuratedTitle> get movies => _merge(_manualMovies, isSeries: false, metadata: _queryMetadata);
+
+  List<CuratedTitle> get featured {
+    if (platform != null || query.isNotEmpty) return trending;
+    final seen = CatalogueIdentityIndex();
+    return [
+      for (final title in _automatic)
+        if (title.feedRank <= 1 && UserRuntimeControls.maySelect(title.item.sourceId) && seen.add(title)) title,
+      for (final title in trending) if (seen.add(title)) title,
+    ].take(30).toList();
+  }
 
   AutoCatalogueFeed? get _feed => sl.isRegistered<AutoCatalogueFeed>() ? sl<AutoCatalogueFeed>() : null;
   void _onAutomaticRows() {
@@ -172,6 +199,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   Future<void> reload({bool forceAutomatic = true}) async {
     unawaited(CatalogueUiSync.refresh(force: true));
     final version = ++generation;
+    final term = query;
     setState(() {
       loading = true;
       failed = false;
@@ -179,6 +207,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       paging = false;
       pageError = false;
     });
+    if (term.isNotEmpty) unawaited(_loadQueryMetadata(term, version));
     try {
       final (labels, shows, banners, films) = await (
         repo.platforms(),
@@ -261,6 +290,17 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     }
   }
 
+  Future<void> _loadQueryMetadata(String term, int version) async {
+    try {
+      final items = await repo.searchMetadata(term);
+      if (mounted && version == generation && query == term) {
+        setState(() => _queryMetadata = items);
+      }
+    } catch (_) {
+      // The local catalogue remains usable if a metadata service is offline.
+    }
+  }
+
   void find(String value) {
     final version = ++searchGeneration;
     final term = value.trim();
@@ -271,25 +311,32 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       searchError = false;
     });
     if (term.isEmpty) return;
-    debounce = Timer(const Duration(milliseconds: 220), () async {
-      try {
-        final result = await repo.page(
-          search: term,
-          platform: platform,
-          limit: 30,
-        ).timeout(const Duration(seconds: 15));
-        if (mounted && version == searchGeneration)
-          setState(() {
-            matches = _merge(result, term: term).take(30).toList();
-            finding = false;
-          });
-      } catch (_) {
-        if (mounted && version == searchGeneration)
-          setState(() {
-            searchError = true;
-            finding = false;
-          });
+    debounce = Timer(const Duration(milliseconds: 400), () async {
+      List<CuratedTitle> local = [], metadata = [];
+      var localDone = false, remoteDone = false, localFailed = false;
+      void publish() {
+        if (!mounted || version != searchGeneration) return;
+        final merged = _merge(local, term: term, metadata: metadata).take(60).toList();
+        setState(() {
+          matches = merged;
+          finding = merged.isEmpty && (!localDone || !remoteDone);
+          searchError = merged.isEmpty && localDone && remoteDone && localFailed;
+        });
       }
+      final localTask = () async {
+        try {
+          local = await repo.page(search: term, platform: platform, limit: 30)
+              .timeout(const Duration(seconds: 10));
+        } catch (_) { localFailed = true; }
+        localDone = true;
+        publish();
+      }();
+      final remoteTask = () async {
+        try { metadata = await repo.searchMetadata(term); } catch (_) {}
+        remoteDone = true;
+        publish();
+      }();
+      await Future.wait([localTask, remoteTask]);
     });
   }
 
@@ -308,13 +355,16 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   void apply({String? label, required String term}) {
     hideSearch();
     platform = label;
+    if (query != term) _queryMetadata = [];
     query = term;
     if (scroll.hasClients) scroll.jumpTo(0);
     unawaited(reload(forceAutomatic: false));
   }
 
   void open(CuratedTitle title) {
-    if (title.automatic && !UserRuntimeControls.maySelect(title.item.sourceId)) return;
+    if (title.metadata) {
+      if (UserRuntimeControls.state.value.isBanned) return;
+    } else if (title.automatic && !UserRuntimeControls.maySelect(title.item.sourceId)) return;
     if (searching) hideSearch();
     Navigator.of(context).push(DetailScreen.route(title.item));
   }
@@ -384,6 +434,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     // Compute the merged snapshots once, not once per visible poster or tap.
     final visibleSeries = series;
     final visibleMovies = movies;
+    final visibleFeatured = featured;
     final resultsVisible = searching && search.text.trim().isNotEmpty;
     return Scaffold(
       backgroundColor: Colors.black,
@@ -443,7 +494,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                   style: const TextStyle(color: Colors.white),
                   onChanged: find,
                   onSubmitted: (value) =>
-                      apply(label: platform, term: value.trim()),
+                      apply(label: null, term: value.trim()),
                   decoration: const InputDecoration(
                     hintText: 'Search...',
                     hintStyle: TextStyle(color: Colors.white60),
@@ -526,13 +577,13 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                             () => reload(),
                           )
                         else ...[
+                          if (ui.showTrending && visibleFeatured.isNotEmpty) ...[
+                            heading(platform == null && query.isEmpty ? 'Latest & Trending' : 'Trending'),
+                            rail(visibleFeatured, hero: true),
+                          ],
                           if (visibleSeries.isNotEmpty) ...[
                             heading('Web Series', seriesLength: visibleSeries.length),
                             rail(visibleSeries, hero: false),
-                          ],
-                          if (ui.showTrending && trending.isNotEmpty) ...[
-                            heading('Trending'),
-                            rail(trending, hero: true),
                           ],
                           if (visibleMovies.isNotEmpty) ...[
                             heading('Movies'),
@@ -563,7 +614,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                             status('Checking for latest titles…'),
                           if (!_autoLoading && visibleSeries.isEmpty &&
                               visibleMovies.isEmpty &&
-                              trending.isEmpty)
+                              visibleFeatured.isEmpty)
                             status(
                               platform == null && query.isEmpty
                                   ? 'No published titles yet.'
@@ -619,7 +670,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                                       leading: SizedBox(
                                         width: 40,
                                         height: 60,
-                                        child: CatalogueImage(url: t.poster),
+                                        child: CatalogueImage(url: t.poster, headers: t.posterHeaders),
                                       ),
                                       title: Text(
                                         t.name,

@@ -68,7 +68,8 @@ Future<void> registerZangetsuMode(GetIt sl) async {
   );
 
   final tmdb = TmdbCatalogue(TmdbCatalogue.dioGet(sl<Dio>()));
-  sl.registerSingleton<CuratedCatalogue>(CuratedCatalogue(tmdb, sl<SourceMatcher>(), sl<SourceRepository>()));
+  final simkl = SimklCatalogue(sl<Dio>());
+  sl.registerSingleton<CuratedCatalogue>(CuratedCatalogue(tmdb, sl<SourceMatcher>(), sl<SourceRepository>(), imdbTitleSearch: simkl.search));
   sl.registerSingleton<AutoCatalogueFeed>(AutoCatalogueFeed(sl<SourceRepository>(), sl<CuratedCatalogue>()));
   sl.registerSingleton<MetadataRepository>(
     MetadataRepository(
@@ -81,7 +82,7 @@ Future<void> registerZangetsuMode(GetIt sl) async {
       tmdb: tmdb,
       searchCandidates: sweepCandidates,
       mal: MalCatalogue(sl<Dio>()),
-      simkl: SimklCatalogue(sl<Dio>()),
+      simkl: simkl,
       providerPrefs: providerPrefs,
       // Say it out loud when the chosen provider was unreachable — silently
       // serving different data is how "why do my rows look wrong" starts.

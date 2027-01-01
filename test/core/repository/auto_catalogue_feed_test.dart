@@ -80,6 +80,7 @@ void main() {
     ], [manual('Already added', 12)], allowedSource: (id) => id != 'disabled');
     expect(auto.map((title) => title.name), ['Newest', 'New show', 'Popular film', 'Another film']);
     expect(auto[1].series, isTrue);
+    expect(auto.map((title) => title.feedRank), [0, 0, 1, 2]);
     expect(auto.first.automatic, isTrue);
     expect(auto.first.item.sourceId, 'fixture');
     expect(auto.first.item.url, media('Newest').url);

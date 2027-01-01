@@ -22,9 +22,10 @@ class CuratedTitle {
       backdrop = row['backdrop_url'] as String? ?? '',
       rating = (row['rating'] as num?)?.toDouble(),
       providers = List<String>.from(row['provider_ids'] as List),
-      providerItem = null;
+      providerItem = null,
+      feedRank = row['trending'] == true ? 1 : 2;
 
-  CuratedTitle.fromProvider(MediaItem media, {required this.series})
+  CuratedTitle.fromProvider(MediaItem media, {required this.series, this.feedRank = 2})
     : tmdbId = media.tmdbId ?? 0,
       name = media.title, poster = media.cover ?? '',
       language = media.quality ?? media.dubBadge ?? '',
@@ -34,6 +35,8 @@ class CuratedTitle {
       providerItem = media;
 
   final MediaItem? providerItem;
+  final int feedRank;
+  bool get metadata => providerItem != null && ZmodeIds.isZ(providerItem!.url);
   bool get automatic => providerItem != null;
   Map<String, String>? get posterHeaders => providerItem?.coverHeaders;
 
@@ -64,9 +67,11 @@ class CuratedCatalogue {
     this.matcher,
     this.sources, {
     SupabaseClient? client,
+    this.imdbTitleSearch,
   }) : _client = client;
   final SupabaseClient? _client;
   final TmdbCatalogue tmdb;
+  final Future<List<MediaItem>> Function(String)? imdbTitleSearch;
   final SourceMatcher matcher;
   final SourceRepository sources;
   // Detail and playback use different IDs: keep the winning provider's opaque
@@ -103,6 +108,8 @@ class CuratedCatalogue {
       filter = filter.ilike('title', '%$literal%');
     }
     final rows = await filter
+        .order('trending', ascending: false)
+        .order('release_year', ascending: false, nullsFirst: false)
         .order('sort_order', ascending: true)
         .order('kind', ascending: true)
         .order('tmdb_id', ascending: true)
@@ -129,6 +136,39 @@ class CuratedCatalogue {
       items.addAll(batch);
       if (batch.length < 200) return items;
     }
+  }
+
+  /// Search public metadata without writing to the user-owned admin catalogue.
+  /// Simkl's IMDb-linked metadata supplements TMDB results by stable identity.
+  Future<List<CuratedTitle>> searchMetadata(String value) async {
+    final query = value.trim();
+    if (query.length < 2) return const [];
+    final exactImdb = RegExp(r'\btt\d{5,12}\b', caseSensitive: false).hasMatch(query);
+    Future<List<MediaItem>> safe(Future<List<MediaItem>> request) async {
+      try { return await request.timeout(const Duration(seconds: 6)); }
+      catch (_) { return const []; }
+    }
+    final results = await Future.wait([
+      safe(tmdb.searchTitleOrImdb(query)),
+      if (!exactImdb && imdbTitleSearch != null) safe(imdbTitleSearch!(query)),
+    ]);
+    final merged = <(bool, int), MediaItem>{};
+    for (final item in results.expand((items) => items)) {
+      final id = item.tmdbId ?? 0;
+      if (item.isAdult || id <= 0 || item.title.trim().isEmpty || !ZmodeIds.isZ(item.url)) continue;
+      final key = (item.tmdbIsTv, id);
+      final old = merged[key];
+      if (old == null || (old.cover ?? '').isEmpty) {
+        merged[key] = item;
+      } else if ((old.imdbId ?? '').isEmpty && (item.imdbId ?? '').isNotEmpty) {
+        merged[key] = old.copyWith(imdbId: item.imdbId);
+      }
+    }
+    return [
+      for (final item in merged.values)
+        if ((item.cover ?? '').isNotEmpty)
+          CuratedTitle.fromProvider(item, series: item.tmdbIsTv),
+    ].take(30).toList();
   }
 
   Future<CuratedTitle> _published(Uri uri) async {

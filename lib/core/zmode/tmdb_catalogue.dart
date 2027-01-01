@@ -416,6 +416,24 @@ class TmdbCatalogue implements VideoCatalogue {
   Future<List<MediaItem>> search(String q) async =>
       _items(await _get('/search/multi', {'query': q}), forcedTv: null);
 
+  /// Public metadata search accepts a title or exact IMDb title identifier.
+  /// Keep the existing canonical TMDB movie/TV route for detail and playback.
+  Future<List<MediaItem>> searchTitleOrImdb(String value) async {
+    final query = value.trim();
+    if (query.isEmpty) return const [];
+    final imdb = RegExp(r'\btt\d{5,12}\b', caseSensitive: false).firstMatch(query)?.group(0)?.toLowerCase();
+    if (imdb == null) {
+      return _items(await _get('/search/multi', {'query': query, 'include_adult': false}),
+          forcedTv: null).where((item) => !item.isAdult).toList();
+    }
+    final result = await _get('/find/$imdb', {'external_source': 'imdb_id'});
+    return [
+      ..._items({'results': result?['movie_results']}, forcedTv: false),
+      ..._items({'results': result?['tv_results']}, forcedTv: true),
+    ].where((item) => !item.isAdult)
+        .map((item) => item.copyWith(imdbId: imdb)).toList();
+  }
+
   @override
   bool get supportsFilters => true;
 

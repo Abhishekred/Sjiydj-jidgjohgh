@@ -388,6 +388,8 @@ class SimklCatalogue implements VideoCatalogue {
           sourceId: ZmodeIds.sourceId,
           tmdbId: tmdbId,
           tmdbIsTv: isTv,
+          imdbId: ids is Map && ids['imdb'] is String ? ids['imdb'] as String : null,
+          isAdult: row['adult'] == true,
           score: _score(row['ratings']),
         ),
       );
