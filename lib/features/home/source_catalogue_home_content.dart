@@ -18,6 +18,7 @@ import '../../core/provider/cloudstream_provider.dart';
 import '../../core/provider/provider_manager.dart';
 import '../../core/provider/provider_registry.dart';
 import '../../core/repository/source_repository.dart';
+import '../../core/repository/auto_catalogue_feed.dart';
 import '../../core/state/active_source_cubit.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -209,6 +210,12 @@ class SourceCatalogueHomeContentState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && generation == _generation) {
         widget.onSectionsChanged?.call(sections);
+        final id = _sourceId;
+        if (id != null && _mode == ContentMode.anime && sections.isNotEmpty &&
+            sl.isRegistered<AutoCatalogueFeed>()) {
+          sl<AutoCatalogueFeed>().recordHomeRows(id, sections,
+              profileId: _profiles?.dataProfileId ?? 'default');
+        }
       }
     });
   }

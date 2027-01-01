@@ -19,6 +19,8 @@ import '../../../core/mode/content_mode_cubit.dart';
 import '../../../core/platform/apple_tv.dart';
 import '../../../core/state/active_source_cubit.dart';
 import '../../../core/repository/catalogue_repository.dart';
+import '../../../core/repository/auto_catalogue_feed.dart';
+import '../../../core/profiles/viewer_profile.dart';
 import '../../../core/tracker/tracker.dart';
 import '../../../core/tracker/tracker_hub.dart';
 import '../../../core/ui/home_rows_prefs.dart';
@@ -330,6 +332,12 @@ class HomeCubit extends Cubit<HomeState> {
     // Remember the good load so the next cold start paints instantly.
     if (sections.isNotEmpty) {
       unawaited(HomeCache.write(sourceId, cacheKey, sections));
+      if (_sl.isRegistered<AutoCatalogueFeed>() &&
+          sourceIdMatchesContentMode(sourceId, ContentMode.anime)) {
+        final profileId = _sl.isRegistered<ViewerProfileStore>()
+            ? _sl<ViewerProfileStore>().dataProfileId : 'default';
+        _sl<AutoCatalogueFeed>().recordHomeRows(sourceId, sections, profileId: profileId);
+      }
     }
     emit(
       HomeState(

@@ -11,6 +11,8 @@ import '../../core/admin/catalogue_ui_config.dart';
 import '../../core/admin/catalogue_ui_sync.dart';
 import '../../core/repository/curated_catalogue.dart';
 import '../../core/repository/auto_catalogue_feed.dart';
+import '../../core/mode/content_mode.dart';
+import '../home/home_catalogue_prefs.dart';
 import '../../core/admin/user_runtime_controls.dart';
 import '../../core/profiles/viewer_profile.dart';
 import '../detail/detail_screen.dart';
@@ -74,17 +76,28 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   List<CuratedTitle> get series => _merge(_manualSeries, isSeries: true);
   List<CuratedTitle> get movies => _merge(_manualMovies, isSeries: false);
 
+  AutoCatalogueFeed? get _feed => sl.isRegistered<AutoCatalogueFeed>() ? sl<AutoCatalogueFeed>() : null;
+  void _onAutomaticRows() {
+    if (!mounted || !widget.active) return;
+    final items = _feed?.snapshot(_profileId) ?? const <CuratedTitle>[];
+    if (!identical(_automatic, items)) setState(() => _automatic = items);
+  }
+
   Future<void> _refreshAutomatic({bool force = false}) async {
-    if (!sl.isRegistered<AutoCatalogueFeed>() || !widget.active || _autoLoading) return;
+    final feed = _feed;
+    if (feed == null || !widget.active) return;
     final scope = _profileId;
     if (_autoScope != scope) {
       _automatic = [];
       _autoScope = scope;
     }
+    _onAutomaticRows();
+    if (_autoLoading) return;
     if (!mounted) return;
     setState(() => _autoLoading = true);
     try {
-      final items = await sl<AutoCatalogueFeed>().refresh(force: force, profileId: scope);
+      final items = await feed.refresh(force: force, profileId: scope,
+          preferredSourceId: HomeCataloguePrefs.sourceIdFor(ContentMode.anime));
       if (mounted && _profileId == scope) setState(() => _automatic = items);
     } catch (_) {
       // Manual catalogue remains available when provider refresh is offline.
@@ -109,6 +122,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     super.initState();
     scroll.addListener(nearEnd);
     CatalogueUiConfig.current.addListener(_uiChanged);
+    _feed?.revision.addListener(_onAutomaticRows);
     _uiPoll = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted && widget.active && ModalRoute.of(context)?.isCurrent == true) {
         unawaited(CatalogueUiSync.refresh());
@@ -148,6 +162,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     debounce?.cancel();
     _uiPoll?.cancel();
     CatalogueUiConfig.current.removeListener(_uiChanged);
+    _feed?.revision.removeListener(_onAutomaticRows);
     focus.dispose();
     search.dispose();
     scroll.dispose();

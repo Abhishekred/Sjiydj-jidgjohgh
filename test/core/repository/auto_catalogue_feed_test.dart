@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/models/home_section.dart';
 import 'package:watch_app/core/models/media_item.dart';
 import 'package:watch_app/core/models/provider_info.dart';
 import 'package:watch_app/core/repository/auto_catalogue_feed.dart';
 import 'package:watch_app/core/repository/curated_catalogue.dart';
+import 'package:watch_app/core/repository/source_repository.dart';
 
 MediaItem media(String name, {String source = 'fixture', int? tmdbId,
   bool tv = false, bool adult = false, ProviderType type = ProviderType.movie}) => MediaItem(
@@ -16,7 +18,59 @@ CuratedTitle manual(String title, int id, {bool tv = false}) => CuratedTitle({
   'poster_url': '', 'provider_ids': ['fixture'],
 });
 
+class _FeedSource extends Fake implements SourceRepository {
+  final slow = Completer<List<HomeSection>>();
+  final requested = <String?>[];
+  @override
+  String get sourceId => 'slow';
+  @override
+  List<({String id, String name})> get loadedSources => [(id: 'slow', name: 'Slow')];
+  @override
+  List<({String id, String name})> get pickableSources => [
+    ...loadedSources, (id: 'visible', name: 'Visible'),
+  ];
+  @override
+  Future<List<HomeSection>> home({String category = 'sub', String? sourceId}) {
+    requested.add(sourceId);
+    return slow.future;
+  }
+}
+
+class _FeedCurated extends Fake implements CuratedCatalogue {
+  @override
+  Future<List<CuratedTitle>> rail({String? kind, String? platform,
+    String search = '', bool trending = false}) async => [manual('Already added', 42)];
+}
+
 void main() {
+  test('already displayed Home rows appear before a slow provider completes', () async {
+    final sources = _FeedSource();
+    final feed = AutoCatalogueFeed(sources, _FeedCurated(),
+        currentUserId: () => 'test-user', refreshAccess: () async {});
+    feed.recordHomeRows('visible', [
+      HomeSection(title: 'Latest movies', items: [
+        media('Already added', source: 'visible', tmdbId: 42),
+        media('New poster', source: 'visible'),
+      ]),
+    ], profileId: 'profile');
+    final pending = feed.refresh(profileId: 'profile');
+    await Future<void>.delayed(Duration.zero);
+    expect(feed.snapshot('profile').map((t) => t.name), ['New poster']);
+    expect(feed.snapshot('profile').single.item.sourceId, 'visible');
+    expect(feed.snapshot('profile').single.poster, 'https://example.test/poster.png');
+    expect(feed.snapshot('other-profile'), isEmpty);
+    expect(sources.requested, ['slow']);
+    feed.recordHomeRows('visible', [
+      HomeSection(title: 'Latest web series', items: [media('New series', source: 'visible')]),
+    ], profileId: 'profile');
+    expect(feed.snapshot('profile').single.name, 'New series');
+    expect(feed.snapshot('profile').single.series, isTrue);
+    sources.slow.complete([HomeSection(title: 'Movies', items: [media('Slow result', source: 'slow')])]);
+    expect((await pending).map((t) => t.name), ['New series', 'Slow result']);
+    expect(sources.requested, ['slow']);
+    feed.revision.dispose();
+  });
+
   test('rank provider Home rows, skip manual titles, duplicates, and inaccessible sources', () {
     final auto = rankAutoCatalogue([
       [HomeSection(title: 'Popular', items: [media('Popular film'), media('Already added', tmdbId: 12)]),
