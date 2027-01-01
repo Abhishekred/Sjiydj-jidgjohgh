@@ -8,9 +8,9 @@ import 'package:watch_app/core/repository/curated_catalogue.dart';
 import 'package:watch_app/core/repository/source_repository.dart';
 
 MediaItem media(String name, {String source = 'fixture', int? tmdbId,
-  bool tv = false, bool adult = false, bool? seriesHint, String? releaseDate, ProviderType type = ProviderType.movie}) => MediaItem(
+  bool tv = false, bool adult = false, bool? seriesHint, String? releaseDate, ProviderType type = ProviderType.movie, List<String> genres = const []}) => MediaItem(
   id: '$source-$name', title: name, cover: 'https://example.test/poster.png',
-  url: 'https://example.test/$source/$name', type: type, sourceId: source,
+  url: 'https://example.test/$source/$name', type: type, sourceId: source, genres: genres,
   tmdbId: tmdbId, tmdbIsTv: tv, videoIsSeries: seriesHint, releaseDateHint: releaseDate, isAdult: adult,
 );
 CuratedTitle manual(String title, int id, {bool tv = false}) => CuratedTitle({
@@ -104,6 +104,32 @@ void main() {
       CuratedTitle.fromProvider(media('Same', seriesHint: true), series: true),
       CuratedTitle.fromProvider(media('Same', source: 'second'), series: false, kindKnown: false),
     ), isTrue);
+  });
+
+  test('anime, anime films and animation never enter live-action shelves', () {
+    final rows = rankAutoCatalogue([
+      [HomeSection(title: 'Latest web series', items: [
+        media('Live series', seriesHint: true),
+        media('Anime in series', seriesHint: true, type: ProviderType.anime),
+        media('Same anime', seriesHint: true, source: 'wrong'),
+        media('Metadata animation', seriesHint: true, genres: ['Animation']),
+      ]), HomeSection(title: 'Movies', items: [
+        media('Live film', seriesHint: false),
+        media('Anime film', seriesHint: false, type: ProviderType.anime),
+      ]), HomeSection(title: 'Latest anime', items: [
+        media('Same anime', seriesHint: true, type: ProviderType.anime),
+        media('Anime without format', type: ProviderType.anime),
+        media('Anime shelf only', seriesHint: true),
+      ])],
+    ], [], allowedSource: (_) => true);
+    expect(rows.where((t) => t.shelf == CatalogueShelf.webSeries).map((t) => t.name), ['Live series']);
+    expect(rows.where((t) => t.shelf == CatalogueShelf.movies).map((t) => t.name), ['Live film']);
+    expect(rows.where((t) => t.shelf == CatalogueShelf.anime).map((t) => t.name),
+      unorderedEquals(['Anime in series', 'Same anime', 'Metadata animation',
+        'Anime film', 'Anime without format', 'Anime shelf only']));
+    expect(rows.where((t) => t.name == 'Same anime').single.item.type, ProviderType.anime);
+    expect(catalogueVideoIsAnime(media('Mixed live action', seriesHint: true),
+      row: 'Anime and web series'), isFalse);
   });
 
   test('missing TMDB ids do not collapse distinct provider routes', () {

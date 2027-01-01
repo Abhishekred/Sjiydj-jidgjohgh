@@ -63,7 +63,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       ? sl<ViewerProfileStore>().dataProfileId : 'default';
   bool _matchesQuery(CuratedTitle item, String term) =>
       item.name.toLowerCase().contains(term.toLowerCase());
-  List<CuratedTitle> _merge(List<CuratedTitle> manual, {bool? isSeries, String? term,
+  List<CuratedTitle> _merge(List<CuratedTitle> manual, {String? term,
       List<CuratedTitle> metadata = const [], List<CuratedTitle> providerResults = const []}) {
     final seen = CatalogueIdentityIndex();
     final curated = <CuratedTitle>[for (final title in manual) if (seen.add(title)) title];
@@ -71,8 +71,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     final autoTitles = <CuratedTitle>[];
     if (platform == null) {
       for (final auto in _automatic) {
-        if ((isSeries != null && auto.series != isSeries) ||
-            !_matchesQuery(auto, q) ||
+        if (!_matchesQuery(auto, q) ||
             !UserRuntimeControls.maySelect(auto.item.sourceId) ||
             !seen.add(auto)) continue;
         autoTitles.add(auto);
@@ -80,10 +79,9 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     }
     final remote = <CuratedTitle>[
       for (final title in metadata)
-        if ((isSeries == null || title.series == isSeries) && seen.add(title)) title,
+        if (seen.add(title)) title,
       for (final title in providerResults)
-        if ((isSeries == null || title.series == isSeries) &&
-            UserRuntimeControls.maySelect(title.item.sourceId) && seen.add(title)) title,
+        if (UserRuntimeControls.maySelect(title.item.sourceId) && seen.add(title)) title,
     ];
     if (q.isNotEmpty) return [...curated, ...autoTitles, ...remote];
     // Actual available release dates/years win. For sources without a date,
@@ -98,8 +96,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     });
     return [for (final item in indexed) item.$2];
   }
-  List<CuratedTitle> get series => _merge(_manualSeries, isSeries: true);
-  List<CuratedTitle> get movies => _merge(_manualMovies, isSeries: false);
+  List<CuratedTitle> get catalogue => _merge([..._manualSeries, ..._manualMovies]);
 
   AutoCatalogueFeed? get _feed => sl.isRegistered<AutoCatalogueFeed>() ? sl<AutoCatalogueFeed>() : null;
   void _onAutomaticRows() {
@@ -392,16 +389,15 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     Navigator.of(context).push(DetailScreen.route(title.item));
   }
 
-  void seeAllSeries() {
-    final items = List<CuratedTitle>.of(series);
+  void seeAllShelf(String name, List<CuratedTitle> items) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => CatalogueSeeAllSeriesPage(items: items),
+      builder: (_) => CatalogueSeeAllSeriesPage(items: List.of(items), heading: name),
     ));
   }
 
-  Widget _seeAllButton() {
+  Widget _seeAllButton(VoidCallback onTap) {
     if (!ui.glassBottom) {
-      return TextButton(onPressed: seeAllSeries,
+      return TextButton(onPressed: onTap,
         child: const Text('See All', style: TextStyle(color: Colors.white)));
     }
     return Padding(
@@ -409,7 +405,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       child: _CatalogueGlassAction(
         label: 'See All',
         icon: Icons.chevron_right_rounded,
-        onTap: seeAllSeries,
+        onTap: onTap,
         highlighted: true,
         width: 104,
         height: 40,
@@ -417,16 +413,16 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Widget heading(String name, {int seriesLength = 0}) => SliverToBoxAdapter(
+  Widget heading(String name, {List<CuratedTitle>? items}) => SliverToBoxAdapter(
     child: Padding(
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 5),
       child: name == 'Trending'
           ? const CatalogueFireHeading()
           : Row(children: [
-              Expanded(child: Text(name == 'Web Series' && ui.seriesCount ? '$name ($seriesLength)' : name,
+              Expanded(child: Text(items != null && ui.seriesCount ? '$name (${items.length})' : name,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 24, letterSpacing: .5))),
-              if (name == 'Web Series' && ui.seriesSeeAll)
-                _seeAllButton(),
+              if (items != null && ui.seriesSeeAll)
+                _seeAllButton(() => seeAllShelf(name, items)),
             ]),
     ),
   );
@@ -434,7 +430,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   Widget rail(List<CuratedTitle> items, {required bool hero}) =>
       SliverToBoxAdapter(
         child: CatalogueRail(
-          key: ValueKey((platform, query, hero)),
+          key: ValueKey((platform, query, hero, items.first.shelf)),
           items: items,
           hero: hero,
           onTap: open,
@@ -455,8 +451,10 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   @override
   Widget build(BuildContext context) {
     // Compute the merged snapshots once, not once per visible poster or tap.
-    final visibleSeries = series;
-    final visibleMovies = movies;
+    final visible = catalogue;
+    final visibleSeries = visible.where((title) => title.shelf == CatalogueShelf.webSeries).toList();
+    final visibleMovies = visible.where((title) => title.shelf == CatalogueShelf.movies).toList();
+    final visibleAnime = visible.where((title) => title.shelf == CatalogueShelf.anime).toList();
     final searchResults = query.isEmpty ? const <CuratedTitle>[] : _merge(
       [..._manualSeries, ..._manualMovies], term: query,
       metadata: _queryMetadata, providerResults: _queryProviders,
@@ -626,8 +624,12 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                             else if (searchResults.isEmpty) status('No titles found.'),
                           ] else ...[
                           if (visibleSeries.isNotEmpty) ...[
-                            heading('Web Series', seriesLength: visibleSeries.length),
+                            heading('Web Series', items: visibleSeries),
                             rail(visibleSeries, hero: false),
+                          ],
+                          if (visibleAnime.isNotEmpty) ...[
+                            heading('Anime', items: visibleAnime),
+                            rail(visibleAnime, hero: false),
                           ],
                           if (visibleMovies.isNotEmpty) ...[
                             heading('Movies'),
@@ -657,7 +659,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                           if (_autoLoading && platform == null && query.isEmpty)
                             status('Checking for latest titles…'),
                           if (!_autoLoading && visibleSeries.isEmpty &&
-                              visibleMovies.isEmpty)
+                              visibleMovies.isEmpty && visibleAnime.isEmpty)
                             status(
                               platform == null && query.isEmpty
                                   ? 'No published titles yet.'
@@ -749,7 +751,8 @@ GlassQuality get _catalogueGlassQuality => sl.isRegistered<NavPrefs>()
 /// Standalone series grid keeps its own back and scroll-to-top controls.
 /// The existing remote glass switch styles this page as well as Catalogue Home.
 class CatalogueSeeAllSeriesPage extends StatefulWidget {
-  const CatalogueSeeAllSeriesPage({super.key, required this.items});
+  const CatalogueSeeAllSeriesPage({super.key, required this.items, this.heading = 'Web Series'});
+  final String heading;
   final List<CuratedTitle> items;
 
   @override
@@ -796,7 +799,7 @@ class _CatalogueSeeAllSeriesPageState extends State<CatalogueSeeAllSeriesPage> {
         appBar: AppBar(
           backgroundColor: const Color(0xffe50914),
           foregroundColor: Colors.white,
-          title: Text(ui.seriesCount ? 'Web Series (${widget.items.length})' : 'Web Series'),
+          title: Text(ui.seriesCount ? '${widget.heading} (${widget.items.length})' : widget.heading),
         ),
         body: SafeArea(
           bottom: !glass,

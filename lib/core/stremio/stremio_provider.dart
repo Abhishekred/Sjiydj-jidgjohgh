@@ -674,6 +674,8 @@ class StremioProvider implements BaseProvider {
       type: ProviderType.movie,
       sourceId: stremioSourceId,
       videoIsSeries: !isStremioMovieType(type),
+      genres: const {'anime', 'animation', 'cartoon'}.contains(type.toLowerCase())
+          ? const ['Animation'] : const [],
       tmdbIsTv: !isStremioMovieType(type),
       imdbId: RegExp(r'^tt\d+$').hasMatch(meta.id) ? meta.id : null,
       tmdbId: int.tryParse(

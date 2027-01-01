@@ -769,6 +769,7 @@ class CloudStreamProvider implements BaseProvider {
       type: itemType(m['type'] as String?),
       sourceId: sourceId,
       videoIsSeries: listingSeriesHint(m['type'] as String?),
+      genres: m['type'] == 'Cartoon' ? const ['Animation'] : const [],
       releaseDateHint: m['year']?.toString(),
       // Only CloudStream reports this, and plenty of its providers don't set
       // it either — null just means no badge.

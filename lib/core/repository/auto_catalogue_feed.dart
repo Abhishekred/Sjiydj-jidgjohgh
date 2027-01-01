@@ -78,8 +78,10 @@ List<CuratedTitle> rankAutoCatalogue(
             media.title.trim().isEmpty || media.url.trim().isEmpty ||
             (media.cover ?? '').trim().isEmpty || !allowedSource(media.sourceId)) continue;
         final series = catalogueVideoIsSeries(media, row: row.title);
-        if (series == null) continue;
-        ranked.add((title: CuratedTitle.fromProvider(media, series: series, feedRank: tier),
+        final anime = catalogueVideoIsAnime(media, row: row.title);
+        if (series == null && !anime) continue;
+        ranked.add((title: CuratedTitle.fromProvider(media, series: series ?? true,
+          kindKnown: series != null, feedRank: tier, row: row.title),
           tier: tier, position: i, index: index++));
       }
     }
@@ -95,7 +97,12 @@ List<CuratedTitle> rankAutoCatalogue(
   final result = <CuratedTitle>[];
   final seen = CatalogueIdentityIndex();
   for (final title in published) { seen.add(title); }
+  final animeIdentities = CatalogueIdentityIndex();
   for (final entry in ranked) {
+    if (entry.title.anime) animeIdentities.add(entry.title);
+  }
+  for (final entry in ranked) {
+    if (!entry.title.anime && !animeIdentities.add(entry.title)) continue;
     if (!seen.add(entry.title)) continue;
     result.add(entry.title);
     if (result.length >= 300) break;

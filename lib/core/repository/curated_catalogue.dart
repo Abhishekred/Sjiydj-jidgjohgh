@@ -24,6 +24,23 @@ bool? catalogueVideoIsSeries(MediaItem item, {String row = ''}) {
   return series;
 }
 
+/// Anime/animation is a separate catalogue shelf, independent of film/TV
+/// format (anime movies and episodic anime both belong here).
+enum CatalogueShelf { movies, webSeries, anime }
+
+bool catalogueVideoIsAnime(MediaItem item, {String row = ''}) {
+  if (item.type == ProviderType.anime || (item.malId ?? 0) > 0 ||
+      (item.anilistId ?? 0) > 0) return true;
+  if (item.genres.any((genre) => const {'anime', 'animation', 'cartoon'}
+      .contains(genre.trim().toLowerCase()))) return true;
+  // Some providers leave anime typed as a normal TV show. Only use an
+  // unambiguous anime-specific shelf title, never a mixed all-content row.
+  final name = row.trim().toLowerCase();
+  final anime = RegExp(r'\b(anime|animation|cartoons?)\b').hasMatch(name);
+  final mixed = RegExp(r'\b(and|or|all|web|live.action)\b|[&/+]').hasMatch(name);
+  return anime && !mixed;
+}
+
 /// Compare known release dates, not a fixed admin pin. A future date is not
 /// an available release; absent dates stay below known releases.
 int catalogueReleaseRank(String? raw, {DateTime? now}) {
@@ -49,10 +66,13 @@ class CuratedTitle {
       providerItem = null,
       feedRank = row['trending'] == true ? 1 : 2,
       kindKnown = true,
+      anime = row['kind'] == 'anime',
       releaseDateHint = row['release_year']?.toString();
 
-  CuratedTitle.fromProvider(MediaItem media, {required this.series, this.feedRank = 2, this.kindKnown = true})
-    : tmdbId = media.tmdbId ?? 0,
+  CuratedTitle.fromProvider(MediaItem media, {required this.series, this.feedRank = 2,
+      this.kindKnown = true, String row = ''})
+    : anime = catalogueVideoIsAnime(media, row: row),
+      tmdbId = media.tmdbId ?? 0,
       name = media.title, poster = media.cover ?? '',
       language = media.quality ?? media.dubBadge ?? '',
       backdrop = media.banner ?? '',
@@ -71,6 +91,9 @@ class CuratedTitle {
   Map<String, String>? get posterHeaders => providerItem?.coverHeaders;
 
   final bool series;
+  final bool anime;
+  CatalogueShelf get shelf => anime ? CatalogueShelf.anime :
+      series ? CatalogueShelf.webSeries : CatalogueShelf.movies;
   final int tmdbId;
   final String name, poster, language, backdrop;
   final double? rating;

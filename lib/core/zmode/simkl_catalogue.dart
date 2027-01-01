@@ -389,6 +389,10 @@ class SimklCatalogue implements VideoCatalogue {
           tmdbId: tmdbId,
           tmdbIsTv: isTv,
           videoIsSeries: isTv,
+          genres: [
+            if (row['type'] == 'anime') 'Anime',
+            if (row['genres'] is List) ...(row['genres'] as List).whereType<String>(),
+          ],
           releaseDateHint: row['year']?.toString(),
           imdbId: ids is Map && ids['imdb'] is String ? ids['imdb'] as String : null,
           isAdult: row['adult'] == true,
