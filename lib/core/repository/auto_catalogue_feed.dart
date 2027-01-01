@@ -18,6 +18,8 @@ class CatalogueIdentityIndex {
   final _tmdb = <(bool, int)>{};
   final _imdb = <(bool, String), List<CuratedTitle>>{};
   final _names = <(bool, String), List<CuratedTitle>>{};
+  final _unknownNames = <String>{};
+  final _allNames = <String>{};
 
   bool add(CuratedTitle title) {
     final source = title.providerItem;
@@ -26,6 +28,8 @@ class CatalogueIdentityIndex {
     if (title.tmdbId > 0 && _tmdb.contains((title.series, title.tmdbId))) return false;
     final imdb = source?.imdbId?.trim().toLowerCase() ?? '';
     final name = _nameKey(title.name);
+    if (name.isNotEmpty && (_unknownNames.contains(name) ||
+        (!title.kindKnown && _allNames.contains(name)))) return false;
     if (imdb.isNotEmpty && (_imdb[(title.series, imdb)] ?? []).any((other) =>
         title.tmdbId <= 0 || other.tmdbId <= 0)) return false;
     if (name.isNotEmpty && (_names[(title.series, name)] ?? []).any((other) {
@@ -36,7 +40,11 @@ class CatalogueIdentityIndex {
     _routes.add(route);
     if (title.tmdbId > 0) _tmdb.add((title.series, title.tmdbId));
     if (imdb.isNotEmpty) (_imdb[(title.series, imdb)] ??= []).add(title);
-    if (name.isNotEmpty) (_names[(title.series, name)] ??= []).add(title);
+    if (name.isNotEmpty) {
+      (_names[(title.series, name)] ??= []).add(title);
+      _allNames.add(name);
+      if (!title.kindKnown) _unknownNames.add(name);
+    }
     return true;
   }
 }
@@ -45,16 +53,6 @@ bool catalogueDuplicate(CuratedTitle a, CuratedTitle b) {
   final index = CatalogueIdentityIndex()..add(a);
   return !index.add(b);
 }
-
-bool _series(MediaItem item, String row) {
-  if ((item.tmdbId ?? 0) > 0 || item.tmdbIsTv) return item.tmdbIsTv;
-  if (RegExp(r'\b(movies?|films?)\b', caseSensitive: false).hasMatch(row) &&
-      !RegExp(r'\b(series|tv|shows?|episodes?|seasons?|serials?)\b', caseSensitive: false).hasMatch(row)) return false;
-  return _mediaIsSeries(item, row);
-}
-
-bool _mediaIsSeries(MediaItem item, String row) => item.type == ProviderType.anime ||
-    RegExp(r'\b(series|tv|shows?|episodes?|seasons?|serials?)\b', caseSensitive: false).hasMatch(row);
 
 int _rowRank(String name) {
   if (RegExp(r'\b(latest|recent|new|today|fresh|updated|releases?)\b', caseSensitive: false).hasMatch(name)) return 0;
@@ -79,12 +77,16 @@ List<CuratedTitle> rankAutoCatalogue(
         if ((media.type != ProviderType.movie && media.type != ProviderType.anime) || media.isAdult ||
             media.title.trim().isEmpty || media.url.trim().isEmpty ||
             (media.cover ?? '').trim().isEmpty || !allowedSource(media.sourceId)) continue;
-        ranked.add((title: CuratedTitle.fromProvider(media, series: _series(media, row.title), feedRank: tier),
+        final series = catalogueVideoIsSeries(media, row: row.title);
+        if (series == null) continue;
+        ranked.add((title: CuratedTitle.fromProvider(media, series: series, feedRank: tier),
           tier: tier, position: i, index: index++));
       }
     }
   }
   ranked.sort((a, b) {
+    final date = b.title.releaseRank.compareTo(a.title.releaseRank);
+    if (date != 0) return date;
     final tier = a.tier.compareTo(b.tier);
     if (tier != 0) return tier;
     final pos = a.position.compareTo(b.position);

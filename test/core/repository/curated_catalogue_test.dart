@@ -13,6 +13,8 @@ import 'package:watch_app/core/zmode/tmdb_catalogue.dart';
 import 'package:watch_app/core/models/episode.dart';
 import 'package:watch_app/core/models/media_item.dart';
 import 'package:watch_app/core/models/provider_info.dart';
+import 'package:watch_app/core/playback/source_health_store.dart';
+import 'package:watch_app/core/repository/auto_catalogue_feed.dart';
 import 'package:watch_app/core/models/video_source.dart';
 import 'package:watch_app/core/repository/curated_catalogue.dart';
 
@@ -60,7 +62,48 @@ class _MovieSources extends _Sources {
   }
 }
 
+class _SearchSources extends _Sources {
+  final seen = <String>[];
+  @override
+  String get sourceId => 'first';
+  @override
+  List<({String id, String name})> get loadedSources => [
+    (id: 'first', name: 'First'), (id: 'second', name: 'Second'),
+    (id: 'third', name: 'Third'), (id: 'fourth', name: 'Fourth'),
+    (id: 'mihon:reading', name: 'Reading'),
+  ];
+  @override
+  void syncSearchCache() {}
+  @override
+  Future<({List<MediaItem> items, SourceOutcome outcome})> searchStatus(
+    String query, {String category = 'sub', String? sourceId, String? filtersJson,
+    bool cache = false, int page = 1}
+  ) async {
+    expect(cache, isTrue);
+    final id = sourceId!;
+    seen.add(id);
+    return (items: [
+      MediaItem(id: 'opaque-$id', title: id == 'fourth' ? 'Different film' : 'Same film',
+        cover: 'https://example.test/poster.jpg', url: 'https://example.test/$id',
+        type: ProviderType.movie, sourceId: id, videoIsSeries: false),
+    ], outcome: SourceOutcome.ok);
+  }
+}
+
 void main() {
+  test('search queries all available video sources and deduplicates film identities', () async {
+    final sources = _SearchSources();
+    final curated = CuratedCatalogue(TmdbCatalogue((_, _) async => null), _Matcher(), sources);
+    final seen = CatalogueIdentityIndex();
+    final result = <CuratedTitle>[];
+    await for (final batch in curated.searchAllProviders('film')) {
+      result.addAll(batch.where(seen.add));
+    }
+    expect(sources.seen, ['first', 'second', 'third', 'fourth']);
+    expect(result.map((t) => t.name), ['Same film', 'Different film']);
+    expect(result.first.item.sourceId, 'first');
+  });
+
   test('player receives fourth provider links and polls that same provider', () async {
     const ids = ['cs:AniVortex', 'cs:MovieBoxIN', 'cs:VegaMovies', 'cs:HDHub4U'];
     final client = SupabaseClient('https://example.test', 'fixture',
@@ -117,8 +160,8 @@ void main() {
       for (final uri in requests) {
         final order = uri.queryParameters['order']!.split(',');
         expect(order.map((term) => term.split('.').take(2).join('.')), [
-          'trending.desc',
           'release_year.desc',
+          'trending.desc',
           'sort_order.asc',
           'kind.asc',
           'tmdb_id.asc',

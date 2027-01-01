@@ -1368,6 +1368,8 @@ class PluginHost(private val context: Context) {
         "posterUrl" to posterUrl,
         "posterHeaders" to posterHeaders,
         "type" to type?.name,
+        // Some listing response subclasses expose year, some do not.
+        "year" to runCatching { javaClass.methods.firstOrNull { it.name == "getYear" && it.parameterTypes.isEmpty() }?.invoke(this) as? Number }.getOrNull()?.toInt(),
         "apiName" to apiName,
         // What the provider scraped off the listing — Cam / HD / FourK and so
         // on. Sent as the raw enum name; Dart turns it into a badge label.

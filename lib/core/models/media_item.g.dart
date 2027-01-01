@@ -27,6 +27,8 @@ MediaItem _$MediaItemFromJson(Map<String, dynamic> json) => MediaItem(
   anilistId: (json['anilistId'] as num?)?.toInt(),
   tmdbId: (json['tmdbId'] as num?)?.toInt(),
   tmdbIsTv: json['tmdbIsTv'] as bool? ?? false,
+  videoIsSeries: json['videoIsSeries'] as bool?,
+  releaseDateHint: json['releaseDateHint'] as String?,
   imdbId: json['imdbId'] as String?,
   genres:
       (json['genres'] as List<dynamic>?)?.map((e) => e as String).toList() ??
@@ -53,6 +55,8 @@ Map<String, dynamic> _$MediaItemToJson(MediaItem instance) => <String, dynamic>{
   'anilistId': instance.anilistId,
   'tmdbId': instance.tmdbId,
   'tmdbIsTv': instance.tmdbIsTv,
+  'videoIsSeries': instance.videoIsSeries,
+  'releaseDateHint': instance.releaseDateHint,
   'imdbId': instance.imdbId,
   'savedFrom': instance.savedFrom,
   'savedAtMs': instance.savedAtMs,

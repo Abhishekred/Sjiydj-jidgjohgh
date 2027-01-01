@@ -8,10 +8,10 @@ import 'package:watch_app/core/repository/curated_catalogue.dart';
 import 'package:watch_app/core/repository/source_repository.dart';
 
 MediaItem media(String name, {String source = 'fixture', int? tmdbId,
-  bool tv = false, bool adult = false, ProviderType type = ProviderType.movie}) => MediaItem(
+  bool tv = false, bool adult = false, bool? seriesHint, String? releaseDate, ProviderType type = ProviderType.movie}) => MediaItem(
   id: '$source-$name', title: name, cover: 'https://example.test/poster.png',
   url: 'https://example.test/$source/$name', type: type, sourceId: source,
-  tmdbId: tmdbId, tmdbIsTv: tv, isAdult: adult,
+  tmdbId: tmdbId, tmdbIsTv: tv, videoIsSeries: seriesHint, releaseDateHint: releaseDate, isAdult: adult,
 );
 CuratedTitle manual(String title, int id, {bool tv = false}) => CuratedTitle({
   'kind': tv ? 'series' : 'movie', 'tmdb_id': id, 'title': title,
@@ -73,7 +73,7 @@ void main() {
 
   test('rank provider Home rows, skip manual titles, duplicates, and inaccessible sources', () {
     final auto = rankAutoCatalogue([
-      [HomeSection(title: 'Popular', items: [media('Popular film'), media('Already added', tmdbId: 12)]),
+      [HomeSection(title: 'Popular', items: [media('Popular film', seriesHint: false), media('Already added', tmdbId: 12)]),
        HomeSection(title: 'Latest movies', items: [media('Newest'), media('Already Added'), media('Restricted', source: 'disabled'), media('Adult', adult: true), media('Manga', type: ProviderType.manga)]),
        HomeSection(title: 'Latest web series', items: [media('New show')])],
       [HomeSection(title: 'Movies', items: [media('Newest', source: 'second'), media('Another film')])],
@@ -85,6 +85,25 @@ void main() {
     expect(auto.first.item.sourceId, 'fixture');
     expect(auto.first.item.url, media('Newest').url);
     expect(auto.first.poster, 'https://example.test/poster.png');
+  });
+
+  test('provider film tag overrides misleading series shelf and latest releases lead', () {
+    final rows = rankAutoCatalogue([
+      [HomeSection(title: 'Popular web series', items: [
+        media('Film in wrong shelf', seriesHint: false, releaseDate: '2026-12-20'),
+        media('Actual series', seriesHint: true, releaseDate: '2026-10-10'),
+      ]), HomeSection(title: 'Latest movies', items: [
+        media('Newest film', seriesHint: false, releaseDate: '2026-12-31'),
+        media('Old film', seriesHint: false, releaseDate: '2024-01-01'),
+      ]), HomeSection(title: 'Movies and series', items: [media('Unknown mixed title')])],
+    ], [], allowedSource: (_) => true);
+    expect(rows.map((title) => title.name), ['Newest film', 'Film in wrong shelf', 'Actual series', 'Old film']);
+    expect(rows.where((title) => title.series).map((t) => t.name), ['Actual series']);
+    expect(rows.first.item.videoIsSeries, isFalse);
+    expect(catalogueDuplicate(
+      CuratedTitle.fromProvider(media('Same', seriesHint: true), series: true),
+      CuratedTitle.fromProvider(media('Same', source: 'second'), series: false, kindKnown: false),
+    ), isTrue);
   });
 
   test('missing TMDB ids do not collapse distinct provider routes', () {

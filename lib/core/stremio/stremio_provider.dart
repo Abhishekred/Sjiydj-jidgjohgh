@@ -673,6 +673,8 @@ class StremioProvider implements BaseProvider {
       ).encode(),
       type: ProviderType.movie,
       sourceId: stremioSourceId,
+      videoIsSeries: !isStremioMovieType(type),
+      tmdbIsTv: !isStremioMovieType(type),
       imdbId: RegExp(r'^tt\d+$').hasMatch(meta.id) ? meta.id : null,
       tmdbId: int.tryParse(
         RegExp(r'^tmdb:(\d+)$').firstMatch(meta.id)?.group(1) ?? '',

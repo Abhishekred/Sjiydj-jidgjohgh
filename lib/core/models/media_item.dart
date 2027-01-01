@@ -69,6 +69,11 @@ class MediaItem extends Equatable {
   final int? tmdbId;
   final bool tmdbIsTv;
 
+  /// Explicit listing-level film/series identity; null means the source did not say.
+  final bool? videoIsSeries;
+  /// ISO release date or four-digit year when the provider supplies it.
+  final String? releaseDateHint;
+
   /// IMDb id (e.g. `tt1234567`) for Simkl tracking when no TMDB id is exposed.
   final String? imdbId;
 
@@ -146,6 +151,8 @@ class MediaItem extends Equatable {
     this.anilistId,
     this.tmdbId,
     this.tmdbIsTv = false,
+    this.videoIsSeries,
+    this.releaseDateHint,
     this.imdbId,
     this.genres = const [],
     this.status,
@@ -192,6 +199,8 @@ class MediaItem extends Equatable {
     anilistId: anilistId ?? this.anilistId,
     tmdbId: tmdbId ?? this.tmdbId,
     tmdbIsTv: tmdbIsTv,
+    videoIsSeries: videoIsSeries,
+    releaseDateHint: releaseDateHint,
     imdbId: imdbId ?? this.imdbId,
     savedFrom: savedFrom ?? this.savedFrom,
     savedAtMs: savedAtMs ?? this.savedAtMs,
@@ -227,6 +236,8 @@ class MediaItem extends Equatable {
     anilistId,
     tmdbId,
     tmdbIsTv,
+    videoIsSeries,
+    releaseDateHint,
     imdbId,
     genres,
     status,

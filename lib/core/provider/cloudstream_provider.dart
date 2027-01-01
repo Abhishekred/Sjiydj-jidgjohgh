@@ -745,6 +745,13 @@ class CloudStreamProvider implements BaseProvider {
     return const {};
   }
 
+  /// Unlike ProviderType.movie, this retains the source's actual film versus series tag.
+  static bool? listingSeriesHint(String? type) => switch (type) {
+    'Movie' || 'AnimeMovie' || 'Torrent' => false,
+    'TvSeries' || 'Anime' || 'OVA' || 'AsianDrama' || 'Cartoon' => true,
+    _ => null,
+  };
+
   MediaItem _mediaItemFromMap(dynamic raw) {
     final m = _asMap(raw);
     final url = (m['url'] ?? '').toString();
@@ -761,6 +768,8 @@ class CloudStreamProvider implements BaseProvider {
       url: url,
       type: itemType(m['type'] as String?),
       sourceId: sourceId,
+      videoIsSeries: listingSeriesHint(m['type'] as String?),
+      releaseDateHint: m['year']?.toString(),
       // Only CloudStream reports this, and plenty of its providers don't set
       // it either — null just means no badge.
       quality: qualityBadgeLabel(m['quality'] as String?),

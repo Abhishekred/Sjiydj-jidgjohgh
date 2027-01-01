@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../admin/user_runtime_controls.dart';
+import '../mode/content_mode.dart';
 import '../models/episode.dart';
 import '../models/media_detail.dart';
 import '../models/media_item.dart';
@@ -11,6 +12,29 @@ import '../zmode/source_matcher.dart';
 import '../zmode/tmdb_catalogue.dart';
 import '../zmode/zmode_ids.dart';
 import 'source_repository.dart';
+
+/// The provider's per-title tag wins over a potentially mixed shelf name.
+/// Unknown videos remain searchable, but are not guessed into Home's film/TV shelves.
+bool? catalogueVideoIsSeries(MediaItem item, {String row = ''}) {
+  if (item.videoIsSeries != null) return item.videoIsSeries;
+  if ((item.tmdbId ?? 0) > 0 || item.tmdbIsTv) return item.tmdbIsTv;
+  final films = RegExp(r'\b(movies?|films?)\b', caseSensitive: false).hasMatch(row);
+  final series = RegExp(r'\b(series|tv|shows?|episodes?|seasons?|serials?)\b', caseSensitive: false).hasMatch(row);
+  if (films == series) return null;
+  return series;
+}
+
+/// Compare known release dates, not a fixed admin pin. A future date is not
+/// an available release; absent dates stay below known releases.
+int catalogueReleaseRank(String? raw, {DateTime? now}) {
+  final text = raw?.trim() ?? '';
+  final year = int.tryParse(text);
+  final date = year != null && year >= 1900 && year <= 2100
+      ? DateTime(year) : DateTime.tryParse(text);
+  if (date == null) return 0;
+  if (date.isAfter(now ?? DateTime.now())) return -1;
+  return date.millisecondsSinceEpoch;
+}
 
 class CuratedTitle {
   CuratedTitle(Map<String, dynamic> row)
@@ -23,19 +47,25 @@ class CuratedTitle {
       rating = (row['rating'] as num?)?.toDouble(),
       providers = List<String>.from(row['provider_ids'] as List),
       providerItem = null,
-      feedRank = row['trending'] == true ? 1 : 2;
+      feedRank = row['trending'] == true ? 1 : 2,
+      kindKnown = true,
+      releaseDateHint = row['release_year']?.toString();
 
-  CuratedTitle.fromProvider(MediaItem media, {required this.series, this.feedRank = 2})
+  CuratedTitle.fromProvider(MediaItem media, {required this.series, this.feedRank = 2, this.kindKnown = true})
     : tmdbId = media.tmdbId ?? 0,
       name = media.title, poster = media.cover ?? '',
       language = media.quality ?? media.dubBadge ?? '',
       backdrop = media.banner ?? '',
       rating = media.score == null ? null : media.score! / 10,
       providers = [media.sourceId],
-      providerItem = media;
+      providerItem = media,
+      releaseDateHint = media.releaseDateHint;
 
   final MediaItem? providerItem;
   final int feedRank;
+  final bool kindKnown;
+  final String? releaseDateHint;
+  late final int releaseRank = catalogueReleaseRank(releaseDateHint);
   bool get metadata => providerItem != null && ZmodeIds.isZ(providerItem!.url);
   bool get automatic => providerItem != null;
   Map<String, String>? get posterHeaders => providerItem?.coverHeaders;
@@ -108,8 +138,8 @@ class CuratedCatalogue {
       filter = filter.ilike('title', '%$literal%');
     }
     final rows = await filter
-        .order('trending', ascending: false)
         .order('release_year', ascending: false, nullsFirst: false)
+        .order('trending', ascending: false)
         .order('sort_order', ascending: true)
         .order('kind', ascending: true)
         .order('tmdb_id', ascending: true)
@@ -169,6 +199,45 @@ class CuratedCatalogue {
         if ((item.cover ?? '').isNotEmpty)
           CuratedTitle.fromProvider(item, series: item.tmdbIsTv),
     ].take(30).toList();
+  }
+
+  /// Search every available video source using the existing cached search
+  /// API. Bound concurrent requests and publish in batches; old queries stop
+  /// scheduling work when the user types a new query.
+  Stream<List<CuratedTitle>> searchAllProviders(String query, {
+    bool Function()? abandoned,
+  }) async* {
+    if (query.trim().length < 2) return;
+    final ids = sources.loadedSources.map((s) => s.id)
+        .where((id) => sourceIdMatchesContentMode(id, ContentMode.anime) &&
+            UserRuntimeControls.maySelect(id)).toSet().toList();
+    sources.syncSearchCache();
+    final active = sources.sourceId;
+    if (ids.remove(active)) ids.insert(0, active);
+    for (var offset = 0; offset < ids.length; offset += 3) {
+      if (abandoned?.call() == true) return;
+      final batch = await Future.wait([
+        for (final id in ids.skip(offset).take(3))
+          () async {
+            try {
+              final result = await sources.searchStatus(query, sourceId: id, cache: true)
+                  .timeout(const Duration(seconds: 12));
+              if (!UserRuntimeControls.maySelect(id)) return <CuratedTitle>[];
+              return [
+                for (final item in result.items.take(30))
+                  if ((item.type == ProviderType.movie || item.type == ProviderType.anime) &&
+                      !item.isAdult && item.title.trim().isNotEmpty &&
+                      item.url.trim().isNotEmpty && (item.cover ?? '').isNotEmpty &&
+                      UserRuntimeControls.maySelect(item.sourceId))
+                    CuratedTitle.fromProvider(item, series: catalogueVideoIsSeries(item) ?? false,
+                      kindKnown: catalogueVideoIsSeries(item) != null),
+              ];
+            } catch (_) { return <CuratedTitle>[]; }
+          }(),
+      ]);
+      if (abandoned?.call() == true) return;
+      yield batch.expand((items) => items).toList();
+    }
   }
 
   Future<CuratedTitle> _published(Uri uri) async {

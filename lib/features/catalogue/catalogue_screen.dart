@@ -22,6 +22,7 @@ import '../update/update_dialog.dart';
 import '../community/community_sheet.dart';
 import '../../core/announce/announcement_service.dart';
 import 'catalogue_art.dart';
+import 'catalogue_continue_watching.dart';
 
 class CatalogueScreen extends StatefulWidget {
   const CatalogueScreen({
@@ -51,9 +52,10 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   Timer? _uiPoll;
   CatalogueUiConfig get ui => CatalogueUiConfig.current.value;
   void _uiChanged() { if (mounted) setState(() {}); }
-  List<CuratedTitle> _manualSeries = [], trending = [], _manualMovies = [], matches = [];
+  List<CuratedTitle> _manualSeries = [], _manualMovies = [], matches = [];
   List<CuratedTitle> _automatic = [];
-  List<CuratedTitle> _queryMetadata = [];
+  List<CuratedTitle> _queryMetadata = [], _queryProviders = [];
+  bool _querySearching = false;
   bool _autoLoading = false;
   bool _startupChecked = false;
   String? _autoScope;
@@ -62,12 +64,11 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   bool _matchesQuery(CuratedTitle item, String term) =>
       item.name.toLowerCase().contains(term.toLowerCase());
   List<CuratedTitle> _merge(List<CuratedTitle> manual, {bool? isSeries, String? term,
-      List<CuratedTitle> metadata = const []}) {
+      List<CuratedTitle> metadata = const [], List<CuratedTitle> providerResults = const []}) {
     final seen = CatalogueIdentityIndex();
     final curated = <CuratedTitle>[for (final title in manual) if (seen.add(title)) title];
-    final autoTitles = <CuratedTitle>[];
-    final remote = <CuratedTitle>[];
     final q = term ?? query;
+    final autoTitles = <CuratedTitle>[];
     if (platform == null) {
       for (final auto in _automatic) {
         if ((isSeries != null && auto.series != isSeries) ||
@@ -77,31 +78,28 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
         autoTitles.add(auto);
       }
     }
-    for (final item in metadata) {
-      if ((isSeries != null && item.series != isSeries) || !seen.add(item)) continue;
-      remote.add(item);
-    }
-    // Manual identities remain authoritative; the freshest provider titles
-    // get the first visible positions rather than a permanent pinned title.
-    if (q.isEmpty && platform == null) return [
-      ...autoTitles.where((t) => t.feedRank <= 1),
-      ...curated,
-      ...autoTitles.where((t) => t.feedRank > 1),
+    final remote = <CuratedTitle>[
+      for (final title in metadata)
+        if ((isSeries == null || title.series == isSeries) && seen.add(title)) title,
+      for (final title in providerResults)
+        if ((isSeries == null || title.series == isSeries) &&
+            UserRuntimeControls.maySelect(title.item.sourceId) && seen.add(title)) title,
     ];
-    return [...curated, ...autoTitles, ...remote];
+    if (q.isNotEmpty) return [...curated, ...autoTitles, ...remote];
+    // Actual available release dates/years win. For sources without a date,
+    // their Latest shelf is our fallback, not an artificial permanent pin.
+    final combined = [...autoTitles, ...curated];
+    final indexed = combined.indexed.toList();
+    indexed.sort((a, b) {
+      final byDate = b.$2.releaseRank.compareTo(a.$2.releaseRank);
+      if (byDate != 0) return byDate;
+      final byRank = a.$2.feedRank.compareTo(b.$2.feedRank);
+      return byRank != 0 ? byRank : a.$1.compareTo(b.$1);
+    });
+    return [for (final item in indexed) item.$2];
   }
-  List<CuratedTitle> get series => _merge(_manualSeries, isSeries: true, metadata: _queryMetadata);
-  List<CuratedTitle> get movies => _merge(_manualMovies, isSeries: false, metadata: _queryMetadata);
-
-  List<CuratedTitle> get featured {
-    if (platform != null || query.isNotEmpty) return trending;
-    final seen = CatalogueIdentityIndex();
-    return [
-      for (final title in _automatic)
-        if (title.feedRank <= 1 && UserRuntimeControls.maySelect(title.item.sourceId) && seen.add(title)) title,
-      for (final title in trending) if (seen.add(title)) title,
-    ].take(30).toList();
-  }
+  List<CuratedTitle> get series => _merge(_manualSeries, isSeries: true);
+  List<CuratedTitle> get movies => _merge(_manualMovies, isSeries: false);
 
   AutoCatalogueFeed? get _feed => sl.isRegistered<AutoCatalogueFeed>() ? sl<AutoCatalogueFeed>() : null;
   void _onAutomaticRows() {
@@ -200,6 +198,8 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     unawaited(CatalogueUiSync.refresh(force: true));
     final version = ++generation;
     final term = query;
+    _queryProviders = [];
+    _querySearching = false;
     setState(() {
       loading = true;
       failed = false;
@@ -207,12 +207,11 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       paging = false;
       pageError = false;
     });
-    if (term.isNotEmpty) unawaited(_loadQueryMetadata(term, version));
+    if (term.isNotEmpty) unawaited(_loadQueryResults(term, version));
     try {
-      final (labels, shows, banners, films) = await (
+      final (labels, shows, films) = await (
         repo.platforms(),
         repo.rail(kind: 'series', platform: platform, search: query),
-        repo.rail(trending: true, platform: platform, search: query),
         repo.page(
           kind: 'movie',
           platform: platform,
@@ -229,7 +228,6 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       setState(() {
         platforms = labels;
         _manualSeries = shows;
-        trending = banners;
         _manualMovies = films.take(pageSize).toList();
         offset = _manualMovies.length;
         more = films.length > pageSize;
@@ -249,7 +247,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   void nearEnd() {
-    if (widget.active && scroll.hasClients && scroll.position.extentAfter < 200 && !pageError)
+    if (query.isEmpty && widget.active && scroll.hasClients && scroll.position.extentAfter < 200 && !pageError)
       nextPage();
   }
 
@@ -290,15 +288,26 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     }
   }
 
-  Future<void> _loadQueryMetadata(String term, int version) async {
-    try {
-      final items = await repo.searchMetadata(term);
-      if (mounted && version == generation && query == term) {
-        setState(() => _queryMetadata = items);
-      }
-    } catch (_) {
-      // The local catalogue remains usable if a metadata service is offline.
-    }
+  Future<void> _loadQueryResults(String term, int version) async {
+    if (!mounted) return;
+    setState(() => _querySearching = true);
+    bool current() => mounted && version == generation && query == term;
+    final metadataTask = () async {
+      try {
+        final items = await repo.searchMetadata(term);
+        if (current()) setState(() => _queryMetadata = items);
+      } catch (_) {}
+    }();
+    final providersTask = () async {
+      try {
+        await for (final batch in repo.searchAllProviders(term, abandoned: () => !current())) {
+          if (!current()) break;
+          if (batch.isNotEmpty) setState(() => _queryProviders.addAll(batch));
+        }
+      } catch (_) {}
+    }();
+    await Future.wait([metadataTask, providersTask]);
+    if (current()) setState(() => _querySearching = false);
   }
 
   void find(String value) {
@@ -311,23 +320,22 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       searchError = false;
     });
     if (term.isEmpty) return;
-    debounce = Timer(const Duration(milliseconds: 400), () async {
-      List<CuratedTitle> local = [], metadata = [];
-      var localDone = false, remoteDone = false, localFailed = false;
+    debounce = Timer(const Duration(milliseconds: 650), () async {
+      List<CuratedTitle> local = [], metadata = [], providers = [];
+      var localDone = false, remoteDone = false, providersDone = false, localFailed = false;
+      bool current() => mounted && version == searchGeneration;
       void publish() {
-        if (!mounted || version != searchGeneration) return;
-        final merged = _merge(local, term: term, metadata: metadata).take(60).toList();
+        if (!current()) return;
+        final merged = _merge(local, term: term, metadata: metadata, providerResults: providers);
         setState(() {
           matches = merged;
-          finding = merged.isEmpty && (!localDone || !remoteDone);
-          searchError = merged.isEmpty && localDone && remoteDone && localFailed;
+          finding = !localDone || !remoteDone || !providersDone;
+          searchError = merged.isEmpty && !finding && localFailed;
         });
       }
       final localTask = () async {
-        try {
-          local = await repo.page(search: term, platform: platform, limit: 30)
-              .timeout(const Duration(seconds: 10));
-        } catch (_) { localFailed = true; }
+        try { local = await repo.page(search: term, platform: platform, limit: 30)
+            .timeout(const Duration(seconds: 10)); } catch (_) { localFailed = true; }
         localDone = true;
         publish();
       }();
@@ -336,7 +344,18 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
         remoteDone = true;
         publish();
       }();
-      await Future.wait([localTask, remoteTask]);
+      final providerTask = () async {
+        try {
+          await for (final batch in repo.searchAllProviders(term, abandoned: () => !current())) {
+            if (!current()) break;
+            providers.addAll(batch);
+            publish();
+          }
+        } catch (_) {}
+        providersDone = true;
+        publish();
+      }();
+      await Future.wait([localTask, remoteTask, providerTask]);
     });
   }
 
@@ -355,7 +374,11 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   void apply({String? label, required String term}) {
     hideSearch();
     platform = label;
-    if (query != term) _queryMetadata = [];
+    if (query != term) {
+      _queryMetadata = [];
+      _queryProviders = [];
+      _querySearching = false;
+    }
     query = term;
     if (scroll.hasClients) scroll.jumpTo(0);
     unawaited(reload(forceAutomatic: false));
@@ -434,7 +457,10 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     // Compute the merged snapshots once, not once per visible poster or tap.
     final visibleSeries = series;
     final visibleMovies = movies;
-    final visibleFeatured = featured;
+    final searchResults = query.isEmpty ? const <CuratedTitle>[] : _merge(
+      [..._manualSeries, ..._manualMovies], term: query,
+      metadata: _queryMetadata, providerResults: _queryProviders,
+    );
     final resultsVisible = searching && search.text.trim().isNotEmpty;
     return Scaffold(
       backgroundColor: Colors.black,
@@ -482,6 +508,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: Column(
           children: [
             if (searching)
@@ -567,20 +594,37 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                               ),
                             ),
                           ),
-                        if (platform == null && query.isEmpty && widget.continueWatching != null)
-                          widget.continueWatching!,
+                        if (platform == null && query.isEmpty)
+                          widget.continueWatching ?? const CatalogueContinueWatching(),
                         if (loading)
                           const SliverToBoxAdapter(child: CatalogueShimmer())
-                        else if (failed)
+                        else if (failed && query.isEmpty)
                           status(
                             'Could not load catalogue. Tap to retry.',
                             () => reload(),
                           )
                         else ...[
-                          if (ui.showTrending && visibleFeatured.isNotEmpty) ...[
-                            heading(platform == null && query.isEmpty ? 'Latest & Trending' : 'Trending'),
-                            rail(visibleFeatured, hero: true),
-                          ],
+                          if (query.isNotEmpty) ...[
+                            heading('Search results'),
+                            if (searchResults.isNotEmpty)
+                              SliverPadding(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                sliver: SliverGrid.builder(
+                                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: ui.movieColumns,
+                                    crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: 214,
+                                  ),
+                                  itemCount: searchResults.length,
+                                  itemBuilder: (_, i) => CatalogueTile(
+                                    key: ValueKey((searchResults[i].item.sourceId, searchResults[i].url)),
+                                    title: searchResults[i], height: 170,
+                                    showRating: true, onTap: () => open(searchResults[i]),
+                                  ),
+                                ),
+                              ),
+                            if (_querySearching) status('Searching all sources…')
+                            else if (searchResults.isEmpty) status('No titles found.'),
+                          ] else ...[
                           if (visibleSeries.isNotEmpty) ...[
                             heading('Web Series', seriesLength: visibleSeries.length),
                             rail(visibleSeries, hero: false),
@@ -613,8 +657,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                           if (_autoLoading && platform == null && query.isEmpty)
                             status('Checking for latest titles…'),
                           if (!_autoLoading && visibleSeries.isEmpty &&
-                              visibleMovies.isEmpty &&
-                              visibleFeatured.isEmpty)
+                              visibleMovies.isEmpty)
                             status(
                               platform == null && query.isEmpty
                                   ? 'No published titles yet.'
@@ -629,8 +672,9 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                             )
                           else if (visibleMovies.isNotEmpty && !more)
                             status('No more movies'),
+                          ],
                         ],
-                        const SliverToBoxAdapter(child: SizedBox(height: 100)),
+                        SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 12)),
                       ],
                     ),
                   ),
@@ -647,7 +691,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                         constraints: const BoxConstraints(maxHeight: 300),
                         child: Material(
                           color: const Color(0xff111111),
-                          child: finding
+                          child: finding && matches.isEmpty
                               ? const LinearProgressIndicator()
                               : matches.isEmpty
                               ? ListTile(
@@ -663,8 +707,9 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                                 )
                               : ListView.builder(
                                   shrinkWrap: true,
-                                  itemCount: matches.length,
+                                  itemCount: matches.length + (finding ? 1 : 0),
                                   itemBuilder: (_, i) {
+                                    if (i == matches.length) return const ListTile(title: Text('Searching all sources…', style: TextStyle(color: Colors.white70)));
                                     final t = matches[i];
                                     return ListTile(
                                       leading: SizedBox(

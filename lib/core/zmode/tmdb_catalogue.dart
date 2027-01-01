@@ -622,6 +622,8 @@ class TmdbCatalogue implements VideoCatalogue {
           sourceId: ZmodeIds.sourceId,
           tmdbId: id,
           tmdbIsTv: isTv,
+          videoIsSeries: isTv,
+          releaseDateHint: (isTv ? m['first_air_date'] : m['release_date']) as String?,
           // List responses carry genre_ids, not genre objects. Mapping them
           // here is what lets anything downstream key on genres at all.
           genres: tmdbGenreNames(
