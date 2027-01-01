@@ -50,15 +50,15 @@ jobs:
       - name: Fetch dependencies
         run: flutter pub get
       - name: Verify auth, update delivery and splash
-        run: flutter test test/features/auth/auth_route_test.dart test/features/auth/session_storage_key_test.dart test/core/share/pair_link_test.dart test/core/announce/announcement_feed_test.dart test/core/update test/core/ui/splash_style_test.dart test/core/repository/curated_catalogue_test.dart test/core/repository/auto_catalogue_feed_test.dart test/core/repository/catalogue_router_test.dart test/core/admin/catalogue_ui_config_test.dart test/core/notify/push_web_link_test.dart test/core/ui/nav_prefs_test.dart test/features/shell/pill_dock_test.dart
+        run: flutter test test/features/auth/auth_route_test.dart test/features/auth/session_storage_key_test.dart test/core/share/pair_link_test.dart test/core/announce/announcement_feed_test.dart test/core/update test/core/ui/splash_style_test.dart test/core/repository/curated_catalogue_test.dart test/core/repository/auto_catalogue_feed_test.dart test/core/repository/catalogue_router_test.dart test/core/admin/catalogue_ui_config_test.dart test/core/notify/push_web_link_test.dart test/core/ui/nav_prefs_test.dart test/features/shell/pill_dock_test.dart test/features/player/vast_test_preroll_test.dart
       - name: Verify AnimePlex dock opens catalogue
         run: flutter test test/features/shell/schedule_nav_test.dart --plain-name 'the phone dock shows the AnimePlex catalogue tab'
       - name: Prepare Android release
-        run: flutter build apk --release --target-platform android-arm64 --config-only
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=ANIMEPLEX_VAST_TEST=true --config-only
       - name: Test repository support-popup filter
         run: cd android && ./gradlew --no-daemon --build-cache :app:testReleaseUnitTest --tests com.spyou.watch_app.cloudstream.ExtensionDonationDialogsTest
       - name: Assemble unsigned release APK
-        run: cd android && ./gradlew --no-daemon --build-cache -Ptarget-platform=android-arm64 :app:assembleRelease
+        run: cd android && ./gradlew --no-daemon --build-cache -Ptarget-platform=android-arm64 -Pdart-defines=QU5JTUVQTEVYX1ZBU1RfVEVTVD10cnVl :app:assembleRelease
       - name: Verify unsigned ARM64 and package
         shell: bash
         run: |

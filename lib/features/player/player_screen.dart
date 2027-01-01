@@ -44,6 +44,7 @@ import '../../core/playback/external_player.dart';
 import '../../core/logging/app_logger.dart';
 import 'native_mpv_route.dart';
 import 'phone_playback_launch.dart';
+import 'vast_test_preroll.dart';
 import 'episode_player_route.dart';
 import 'in_app_mini_player.dart';
 import 'player_engine_fallback.dart';
@@ -837,6 +838,37 @@ class _PlayerScreenState extends State<PlayerScreen>
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _sendRemotePlayback(),
       );
+      return;
+    }
+    if (shouldShowVastTestPreroll(
+      enabled: vastTestBuild,
+      android: Platform.isAndroid,
+      tv: sl<AppMode>().isTv,
+      downloaded: widget.localOnly || widget.resolveDownloadedSources != null,
+      recovery: widget.engineRecovery,
+      preview: widget.peek,
+      party: widget.joinRoomCode != null,
+      external: resolvePhonePlayerRoute(
+        isAndroid: Platform.isAndroid,
+        chosenPlayer: _chosenPlayer,
+        initialSource: widget.initialSource,
+        nativeMpv: _nativeMpv,
+      ) == PhonePlayerRoute.external,
+    )) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_startAfterVastTest());
+      });
+    } else {
+      _startLocalPlayback();
+    }
+  }
+
+  Future<void> _startAfterVastTest() async {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    final proceed = await showVastTestPreroll();
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (!proceed) {
+      await Navigator.of(context).maybePop();
       return;
     }
     _startLocalPlayback();

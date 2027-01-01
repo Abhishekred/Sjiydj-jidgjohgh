@@ -798,6 +798,7 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
 
         // Native phone-player channel; the object owns everything else.
         PhonePlayerBridge.register(flutterEngine, this)
+        VastTestBridge.register(flutterEngine, this)
 
         // Notifications channel: deliver the "new episode" notification a CS
         // worker posted (its launch intent carries notif_payload) to Dart so it
@@ -2229,6 +2230,7 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (VastTestBridge.onActivityResult(requestCode, resultCode)) return
         // Flutter plugins (SAF folder picker, image picks) get their results
         // through the fragment; our own request codes are handled below.
         flutterFragment.onActivityResult(requestCode, resultCode, data)
@@ -2440,6 +2442,7 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
         castManager?.release()
         tvBridge = null
         PhonePlayerBridge.dispose()
+        VastTestBridge.dispose(this)
         if (com.lagradost.cloudstream3.CommonActivity.activity === this) {
             com.lagradost.cloudstream3.CommonActivity.setActivityInstance(null)
         }
