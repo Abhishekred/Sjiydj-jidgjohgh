@@ -336,7 +336,12 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   final vpsClient = PostgrestClient(
     endpoint.toString().replaceFirst(RegExp(r'/$'), ''),
   );
-  // Restore the original account-notification route to our Auth Supabase.\n  final accountNotifyClient = PostgrestClient(\n    '${Environment.supabaseUrl}/rest/v1',\n    headers: const {'apikey': Environment.supabaseAnonKey},\n  );\n  String? cloudAccessToken() =>
+  // Restore the original account-notification route to our Auth Supabase.
+  final accountNotifyClient = PostgrestClient(
+    '${Environment.supabaseUrl}/rest/v1',
+    headers: const {'apikey': Environment.supabaseAnonKey},
+  );
+  String? cloudAccessToken() =>
       sl<SupabaseService>().client.auth.currentSession?.accessToken;
   const backendNamespace = 'vps';
 

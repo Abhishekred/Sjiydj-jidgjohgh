@@ -19,7 +19,7 @@ jobs:
       ANIMEPLEX_ARM64_ONLY: '1'
     steps:
       - uses: actions/checkout@v4
-      - name: Configure matching Firebase client (if available)
+      - name: Validate existing AnimePlex Firebase client
         env:
           FIREBASE_CONFIG: ${{ secrets.ANIMEPLEX_GOOGLE_SERVICES_JSON }}
         run: |
@@ -27,7 +27,7 @@ jobs:
           import os,json,pathlib
           raw=os.environ.get('FIREBASE_CONFIG','')
           if not raw.strip():
-              print('::warning::Firebase client config is not set in this repository; this artifact will not have Firebase enabled.')
+              raise SystemExit('Firebase client config missing: set ANIMEPLEX_GOOGLE_SERVICES_JSON in this repository Actions secrets')
           else:
               try:
                   cfg=json.loads(raw)
