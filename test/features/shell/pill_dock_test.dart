@@ -93,9 +93,9 @@ void main() {
     await pump(tester);
     final width = tester.getSize(bar).width;
     expect(labelOpacity(tester, 'Home'), 1);
-    expect(labelOpacity(tester, 'Sources'), 0);
+    expect(labelOpacity(tester, 'AnimePlex'), 0);
 
-    await tester.tap(find.bySemanticsLabel('Sources'));
+    await tester.tap(find.bySemanticsLabel('AnimePlex'));
     // Halfway through the slide nothing may overflow.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
@@ -104,7 +104,7 @@ void main() {
 
     expect(active, DockTab.sources);
     expect(labelOpacity(tester, 'Home'), 0);
-    expect(labelOpacity(tester, 'Sources'), 1);
+    expect(labelOpacity(tester, 'AnimePlex'), 1);
     expect(tester.getSize(bar).width, width);
   });
 
@@ -126,7 +126,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    for (final tab in ['Home', 'Sources']) {
+    for (final tab in ['Home', 'AnimePlex']) {
       await tester.tap(find.bySemanticsLabel(tab));
       await tester.pumpAndSettle();
       for (final shut in [true, false]) {
@@ -188,7 +188,7 @@ void main() {
     expect(tester.getRect(bar).height, greaterThan(barRect.height));
     expect(tester.getSize(find.byType(PillDock)), slot);
     expect(find.byIcon(Icons.close_rounded), findsOneWidget);
-    expect(find.bySemanticsLabel('Sources'), findsOneWidget);
+    expect(find.bySemanticsLabel('AnimePlex'), findsOneWidget);
 
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -271,7 +271,7 @@ void main() {
     expect(splash, isNot(paints..circle()));
     // Another tab, then the one already open.
     for (var i = 0; i < 2; i++) {
-      await tester.tap(find.bySemanticsLabel('Sources'));
+      await tester.tap(find.bySemanticsLabel('AnimePlex'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(
@@ -334,7 +334,7 @@ void main() {
     for (final on in [true, false]) {
       await pump(tester, haptics: on);
       buzzes = 0;
-      await tester.tap(find.bySemanticsLabel('Sources'));
+      await tester.tap(find.bySemanticsLabel('AnimePlex'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('pillMode')));
       await tester.pumpAndSettle();

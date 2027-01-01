@@ -9,6 +9,7 @@ import '../../core/playback/tv_playback_helpers.dart';
 import '../../core/playback/tv_resume_episodes.dart';
 import '../../core/playback/watch_history.dart';
 import '../../core/repository/catalogue_repository.dart';
+import '../../core/repository/curated_catalogue.dart';
 import '../../core/repository/source_repository.dart';
 import '../../core/zmode/zmode_ids.dart';
 import '../../l10n/l10n.dart';
@@ -39,7 +40,7 @@ Future<void> _resumeOnce(BuildContext context, HistoryEntry e) async {
   // to their own managers.
   // Metadata pseudo-sources (zm) don't live in the runtime — they resolve
   // through CatalogueRouter → PlaybackResolver, so skip the check for them.
-  if (e.sourceId != ZmodeIds.sourceId &&
+  if (e.sourceId != ZmodeIds.sourceId && e.sourceId != CuratedCatalogue.id &&
       !await sl<SourceRepository>().ensureSourceLoaded(e.sourceId)) {
     debugPrint('[tv-resume] · source load FAILED for ${e.sourceId}');
     if (context.mounted) {

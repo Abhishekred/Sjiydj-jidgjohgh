@@ -3460,7 +3460,10 @@ open class PhonePlayerActivity : Activity(), PhonePlayerHost {
         }
         // Just past Dart's 60s wait for a source the viewer picked (a slow one like
         // XD Movies needs ~30s); Dart answers sooner for everything else.
-        handler.postDelayed(resolveTimeout, 65_000L)
+        // Curated fallback may take several bounded provider attempts.
+        if (!intent.getBooleanExtra(PhonePlayerIntent.EXTRA_CATALOGUE_FALLBACK, false)) {
+            handler.postDelayed(resolveTimeout, 65_000L)
+        }
         ch.invokeMethod(
             "resolveEpisode",
             mapOf("index" to index),

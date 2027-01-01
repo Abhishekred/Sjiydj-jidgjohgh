@@ -74,6 +74,7 @@ class TvPlayerActivity : Activity() {
         const val EXTRA_URL = "url"
         const val EXTRA_HEADERS = "headers"        // flat String[]: k,v,k,v
         const val EXTRA_TITLE = "title"
+        const val EXTRA_CATALOGUE_FALLBACK = "catalogueFallback"
         const val EXTRA_EP_LABEL = "episodeLabel"
         const val EXTRA_SYNOPSIS = "synopsis"      // pause sheet
         const val EXTRA_YEAR = "year"
@@ -1125,7 +1126,9 @@ class TvPlayerActivity : Activity() {
 
         // Just past Dart's 60s wait for a source the viewer picked; Dart answers
         // sooner for everything else.
-        handler.postDelayed(timeout, 65_000L)
+        if (!intent.getBooleanExtra(EXTRA_CATALOGUE_FALLBACK, false)) {
+            handler.postDelayed(timeout, 65_000L)
+        }
         bridge.invokeMethod(
             "resolveEpisode",
             mapOf("index" to index, "category" to requestedCategory, "opening" to opening),
@@ -1513,7 +1516,9 @@ class TvPlayerActivity : Activity() {
             completed = true
             if (!isFinishing && !isDestroyed) finishPlaybackError(code, message)
         }
-        handler.postDelayed(timeout, 30_000L)
+        if (!intent.getBooleanExtra(EXTRA_CATALOGUE_FALLBACK, false)) {
+            handler.postDelayed(timeout, 30_000L)
+        }
 
         fun nextUntried(): Int = episodeSources.indexOfFirst { source ->
             val url = source["url"] as? String

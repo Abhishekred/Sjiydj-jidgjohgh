@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../search/browse_sources_screen.dart';
+import '../catalogue/catalogue_screen.dart';
 import '../home/home_catalogue_prefs.dart';
 import '../../core/app_mode.dart';
 import '../../core/di/injector.dart';
@@ -444,7 +444,7 @@ class _RootShellState extends State<RootShell>
                     showBack: false,
                     activeDockTab: _selectedTab,
                   ),
-                  DockTab.sources => const BrowseSourcesScreen(),
+                  DockTab.sources => CatalogueScreen(active: _tab == DockTab.sources),
                 },
         ),
     ];

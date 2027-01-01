@@ -29,6 +29,7 @@ import '../../core/playback/subtitle_encode_skew.dart';
 import '../../core/playback/subtitle_font_stage.dart';
 import '../../core/playback/subtitle_search_service.dart';
 import '../../core/repository/catalogue_repository.dart';
+import '../../core/repository/curated_catalogue.dart';
 import '../../core/repository/source_repository.dart';
 import '../../core/share/local_video_link.dart';
 import '../../core/stremio/stremio_ref.dart';
@@ -287,6 +288,7 @@ class TvNativePlayer {
       // Up-next card picture; empty string = none.
       'episodeThumbs': [for (final e in _episodes) e.thumbnail ?? ''],
       'episodeCount': episodes.length,
+      if (sourceId == CuratedCatalogue.id) 'catalogueFallback': true,
       'startIndex': startIndex,
       'category': category,
       'availableCategories': availableCategories,

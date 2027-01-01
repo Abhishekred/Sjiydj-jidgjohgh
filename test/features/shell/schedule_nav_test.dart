@@ -43,6 +43,8 @@ import 'package:watch_app/core/provider/cloudstream_provider.dart';
 import 'package:watch_app/core/provider/provider_manager.dart';
 import 'package:watch_app/core/provider/provider_registry.dart';
 import 'package:watch_app/core/repository/catalogue_repository.dart';
+import 'package:watch_app/core/repository/curated_catalogue.dart';
+import 'package:watch_app/features/catalogue/catalogue_screen.dart';
 import 'package:watch_app/core/repository/source_repository.dart';
 import 'package:watch_app/core/schedule/airing_service.dart';
 import 'package:watch_app/core/schedule/coming_soon_service.dart';
@@ -336,6 +338,17 @@ class _BackProbe implements PopEntry<Object?> {
   void onPopInvoked(bool didPop) {}
   @override
   void onPopInvokedWithResult(bool didPop, Object? result) => onBack();
+}
+
+class _FakeCuratedCatalogue extends Fake implements CuratedCatalogue {
+  @override
+  Future<List<String>> platforms() async => const ['Test platform'];
+  @override
+  Future<List<CuratedTitle>> page({String? kind, String? platform,
+    String search = '', bool trending = false, int offset = 0, int limit = 12}) async => [];
+  @override
+  Future<List<CuratedTitle>> rail({String? kind, String? platform,
+    String search = '', bool trending = false}) async => [];
 }
 
 // ── Test ─────────────────────────────────────────────────────────────────
@@ -637,13 +650,20 @@ void main() {
   // Schedule left the dock for the card row on Home, beside the Manga/Novel
   // mode cards — two doors to one screen was the point of removing it — and
   // Sources took the slot it left, moved down from the Home header.
-  testWidgets('the phone dock swapped Schedule for Sources', (tester) async {
+  testWidgets('the phone dock shows the AnimePlex catalogue tab', (tester) async {
     sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     await tester.pumpWidget(wrap(const RootShell()));
     await tester.pumpAndSettle();
 
     expect(dockLabel('Schedule'), findsNothing);
-    expect(dockLabel('Sources'), findsOneWidget);
+    expect(dockLabel('AnimePlex'), findsOneWidget);
+    expect(dockLabel('Sources'), findsNothing);
+    sl.registerSingleton<CuratedCatalogue>(_FakeCuratedCatalogue());
+    await tester.tap(dockLabel('AnimePlex'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CatalogueScreen), findsOneWidget);
+    expect(find.text('No published titles yet.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets(
@@ -796,7 +816,7 @@ void main() {
     // A name a screen reader can read. The visible Text is excluded from
     // semantics and folds to zero height when the dock collapses, so the name
     // has to come from the item itself.
-    for (final name in const ['Home', 'My List', 'Sources', 'Profile']) {
+    for (final name in const ['Home', 'My List', 'AnimePlex', 'Profile']) {
       expect(
         find.descendant(of: dock, matching: find.bySemanticsLabel(name)),
         findsWidgets,

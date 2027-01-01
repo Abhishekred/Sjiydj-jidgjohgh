@@ -25,6 +25,7 @@ import '../../core/download/download_record.dart';
 import '../downloads/episode_download_source_sheet.dart'
     show matchDownloadEpisode, resolveEpisodeDownloadShowId;
 import '../../core/repository/catalogue_repository.dart';
+import '../../core/repository/curated_catalogue.dart';
 import '../../core/discord/discord_rpc.dart';
 import '../../core/discord/discord_presence.dart';
 import '../../core/share/local_video_link.dart';
@@ -366,6 +367,7 @@ Map<String, dynamic> phonePlayerArgs({
   int nextEpisodeCountdownSeconds = PlaybackPrefs.nextEpisodeCountdownDefault,
   required int seekSeconds,
   bool isMovie = false,
+  bool catalogueFallback = false,
   bool stremioSubtitles = false,
   bool autoPlayerFallback = false,
   bool serverFailToast = false,
@@ -415,6 +417,7 @@ Map<String, dynamic> phonePlayerArgs({
       'glassEpisodeLabels': ?glassEpisodeLabels,
       'glassStrings': ?glassStrings,
     },
+    if (catalogueFallback) 'catalogueFallback': true,
     if (stremioSubtitles) 'stremioSubtitles': true,
     if (autoPlayerFallback) 'autoPlayerFallback': true,
     if (serverFailToast) 'serverFailToast': true,
@@ -1069,6 +1072,7 @@ class PhoneNativePlayer {
       episodeLabel: _episodeLabel(ep),
       episodeLabels: [for (final e in _episodes) _episodeLabel(e)],
       isMovie: _isMovie,
+      catalogueFallback: _sourceId == CuratedCatalogue.id,
       stremioSubtitles: _sourceId == stremioSourceId,
       autoPlayerFallback:
           engineFallback != null &&
@@ -2390,19 +2394,13 @@ class PhoneNativePlayer {
         List<VideoSource> arrivals = const [];
         if (refresh) {
           try {
-            if (sl.isRegistered<CatalogueRepository>()) {
-              arrivals = await sl<CatalogueRepository>()
-                  .sources(
-                    tvEpisodeUrl(ep.url, requestCategory),
-                    sourceId: _sourceId,
-                    fast: false,
-                  )
-                  .timeout(const Duration(seconds: 15));
-            } else {
-              arrivals = await _resolveSources(
-                ep,
-              ).timeout(const Duration(seconds: 15));
-            }
+            final url = tvEpisodeUrl(ep.url, requestCategory);
+            final resolving = sl.isRegistered<CatalogueRepository>()
+                ? sl<CatalogueRepository>().sources(url, sourceId: _sourceId, fast: false)
+                : _resolveSources(ep);
+            arrivals = CuratedCatalogue.owns(url)
+                ? await resolving
+                : await resolving.timeout(const Duration(seconds: 15));
           } catch (_) {
             return const <Map>[];
           }
