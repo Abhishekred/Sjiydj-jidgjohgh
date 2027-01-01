@@ -118,11 +118,15 @@ class HomeScreen extends StatelessWidget {
     super.key,
     this.isTabActive = true,
     this.activeDockTab,
+    this.dockTab = DockTab.home,
+    this.showStartupDialogs = true,
     this.deferStartupPrompts = false,
   });
 
   final bool isTabActive;
   final ValueListenable<DockTab>? activeDockTab;
+  final DockTab dockTab;
+  final bool showStartupDialogs;
   final bool deferStartupPrompts;
 
   @override
@@ -133,6 +137,8 @@ class HomeScreen extends StatelessWidget {
       child: _HomeView(
         isTabActive: isTabActive,
         activeDockTab: activeDockTab,
+        dockTab: dockTab,
+        showStartupDialogs: showStartupDialogs,
         deferStartupPrompts: deferStartupPrompts,
       ),
     );
@@ -143,11 +149,15 @@ class _HomeView extends StatefulWidget {
   const _HomeView({
     required this.isTabActive,
     required this.activeDockTab,
+    required this.dockTab,
+    required this.showStartupDialogs,
     required this.deferStartupPrompts,
   });
 
   final bool isTabActive;
   final ValueListenable<DockTab>? activeDockTab;
+  final DockTab dockTab;
+  final bool showStartupDialogs;
   final bool deferStartupPrompts;
 
   @override
@@ -287,7 +297,7 @@ class _HomeViewState extends State<_HomeView>
   void _maybeStartLaunchChecks() {
     if (widget.deferStartupPrompts || _updateChecked || isAppleTv) return;
     _updateChecked = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    if (widget.showStartupDialogs) WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await maybeShowUpdateDialog(context);
       if (mounted) await maybeShowCommunitySheet(context);
@@ -1808,7 +1818,7 @@ class _HomeViewState extends State<_HomeView>
                                             (activeDockTab == null
                                                 ? widget.isTabActive
                                                 : activeDockTab.value ==
-                                                      DockTab.home),
+                                                      widget.dockTab),
                                       ),
                                     );
                                   },

@@ -170,9 +170,11 @@ class _RootShellState extends State<RootShell>
   DateTime? _lastBackPress;
   final ValueNotifier<int> _searchFocusSignal = ValueNotifier<int>(0);
   final GlobalKey _profileDockKey = GlobalKey();
-  late final _homePage = HomeScreen(activeDockTab: _selectedTab);
+  late final _homePage = HomeScreen(activeDockTab: _selectedTab, dockTab: DockTab.sources, showStartupDialogs: false);
   late final _deferredHomePage = HomeScreen(
     activeDockTab: _selectedTab,
+    dockTab: DockTab.sources,
+    showStartupDialogs: false,
     deferStartupPrompts: true,
   );
   late SearchScreen _searchPage = SearchScreen(
@@ -430,7 +432,14 @@ class _RootShellState extends State<RootShell>
               : switch (t) {
                   DockTab.home => HomeInAppMessaging(
                     selected: _tab == DockTab.home,
-                    child: deferInactiveTabs ? _deferredHomePage : _homePage,
+                    child: TickerMode(
+                      enabled: _tab == DockTab.home,
+                      child: CatalogueScreen(
+                        active: _tab == DockTab.home,
+                        showStartupPrompts: true,
+                        deferStartupPrompts: deferInactiveTabs,
+                      ),
+                    ),
                   ),
                   DockTab.search => _searchPage,
                   DockTab.myList => MyListScreen(activeDockTab: _selectedTab),
@@ -444,7 +453,10 @@ class _RootShellState extends State<RootShell>
                     showBack: false,
                     activeDockTab: _selectedTab,
                   ),
-                  DockTab.sources => CatalogueScreen(active: _tab == DockTab.sources),
+                  DockTab.sources => TickerMode(
+                    enabled: _tab == DockTab.sources,
+                    child: deferInactiveTabs ? _deferredHomePage : _homePage,
+                  ),
                 },
         ),
     ];

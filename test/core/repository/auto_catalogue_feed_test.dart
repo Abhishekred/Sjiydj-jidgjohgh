@@ -32,6 +32,15 @@ void main() {
     expect(auto.first.poster, 'https://example.test/poster.png');
   });
 
+  test('missing TMDB ids do not collapse distinct provider routes', () {
+    final rows = rankAutoCatalogue([[HomeSection(title: 'Latest movies', items: [
+      media('First'), media('Second'), media('First', source: 'second'),
+    ])]], [], allowedSource: (_) => true);
+    expect(rows.map((t) => t.name), ['First', 'Second']);
+    expect(rows.every((t) => t.tmdbId == 0), isTrue);
+    expect(rows[0].item.id, isNot(rows[1].item.id));
+  });
+
   test('stable TMDB identity deduplicates different provider titles, but keeps distinct titles', () {
     final a = CuratedTitle.fromProvider(media('Different name', tmdbId: 12), series: false);
     expect(catalogueDuplicate(manual('Original name', 12), a), isTrue);

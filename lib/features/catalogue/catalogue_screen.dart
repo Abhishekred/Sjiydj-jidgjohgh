@@ -14,17 +14,26 @@ import '../../core/repository/auto_catalogue_feed.dart';
 import '../../core/admin/user_runtime_controls.dart';
 import '../../core/profiles/viewer_profile.dart';
 import '../detail/detail_screen.dart';
+import '../notify/subscriptions_screen.dart';
+import '../announce/announcement_sheet.dart';
+import '../update/update_dialog.dart';
+import '../community/community_sheet.dart';
+import '../../core/announce/announcement_service.dart';
 import 'catalogue_art.dart';
 
 class CatalogueScreen extends StatefulWidget {
   const CatalogueScreen({
     super.key,
     this.active = true,
+    this.deferStartupPrompts = false,
+    this.showStartupPrompts = false,
     this.onSwitchCatalogue,
     this.continueWatching,
   });
 
   final bool active;
+  final bool deferStartupPrompts;
+  final bool showStartupPrompts;
   final VoidCallback? onSwitchCatalogue;
   final Widget? continueWatching;
   @override
@@ -43,19 +52,21 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   List<CuratedTitle> _manualSeries = [], trending = [], _manualMovies = [], matches = [];
   List<CuratedTitle> _automatic = [];
   bool _autoLoading = false;
+  bool _startupChecked = false;
   String? _autoScope;
   String get _profileId => sl.isRegistered<ViewerProfileStore>()
       ? sl<ViewerProfileStore>().dataProfileId : 'default';
   bool _matchesQuery(CuratedTitle item, String term) =>
       item.name.toLowerCase().contains(term.toLowerCase());
   List<CuratedTitle> _merge(List<CuratedTitle> manual, {bool? isSeries, String? term}) {
-    final result = <CuratedTitle>[...manual];
+    final seen = CatalogueIdentityIndex();
+    final result = <CuratedTitle>[for (final title in manual) if (seen.add(title)) title];
     if (platform != null) return result; // Provider rows have no OTT platform label.
     for (final auto in _automatic) {
       if ((isSeries != null && auto.series != isSeries) ||
           !_matchesQuery(auto, term ?? query) ||
           !UserRuntimeControls.maySelect(auto.item.sourceId) ||
-          result.any((p) => catalogueDuplicate(p, auto))) continue;
+          !seen.add(auto)) continue;
       result.add(auto);
     }
     return result;
@@ -104,15 +115,32 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
         unawaited(_refreshAutomatic());
       }
     });
-    reload();
+    unawaited(reload(forceAutomatic: false));
+    _maybeStartLaunchChecks();
+  }
+
+  void _maybeStartLaunchChecks() {
+    if (_startupChecked || !widget.showStartupPrompts || widget.deferStartupPrompts || !widget.active) return;
+    _startupChecked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await maybeShowUpdateDialog(context);
+      if (mounted) await maybeShowCommunitySheet(context);
+      if (mounted && sl.isRegistered<AnnouncementService>()) await maybeShowAnnouncement(context);
+    });
   }
 
   @override
   void didUpdateWidget(covariant CatalogueScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.active && !oldWidget.active) {
-      unawaited(reload());
+      if (failed) {
+        unawaited(reload(forceAutomatic: false));
+      } else {
+        unawaited(_refreshAutomatic());
+      }
     }
+    _maybeStartLaunchChecks();
   }
 
   @override
@@ -126,7 +154,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     super.dispose();
   }
 
-  Future<void> reload() async {
+  Future<void> reload({bool forceAutomatic = true}) async {
     unawaited(CatalogueUiSync.refresh(force: true));
     final version = ++generation;
     setState(() {
@@ -147,7 +175,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
           search: query,
           limit: pageSize + 1,
         ),
-      ).wait;
+      ).wait.timeout(const Duration(seconds: 20));
       if (!mounted || generation != version) return;
       if (platform != null && !labels.contains(platform)) {
         platform = null;
@@ -163,9 +191,9 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
         more = films.length > pageSize;
         loading = false;
       });
-      unawaited(_refreshAutomatic(force: platform == null && query.isEmpty));
+      unawaited(_refreshAutomatic(force: forceAutomatic && platform == null && query.isEmpty));
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) nearEnd();
+        if (mounted && widget.active) nearEnd();
       });
     } catch (_) {
       if (mounted && version == generation)
@@ -177,7 +205,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   void nearEnd() {
-    if (scroll.hasClients && scroll.position.extentAfter < 200 && !pageError)
+    if (widget.active && scroll.hasClients && scroll.position.extentAfter < 200 && !pageError)
       nextPage();
   }
 
@@ -195,18 +223,19 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
         search: query,
         offset: offset,
         limit: pageSize + 1,
-      );
+      ).timeout(const Duration(seconds: 15));
       if (!mounted || version != generation) return;
       final items = batch.take(pageSize).toList();
-      final ids = _manualMovies.map((t) => t.tmdbId).toSet();
+      final seen = CatalogueIdentityIndex();
+      for (final title in _manualMovies) { seen.add(title); }
       setState(() {
         offset += items.length;
-        _manualMovies.addAll(items.where((t) => ids.add(t.tmdbId)));
+        _manualMovies.addAll(items.where(seen.add));
         more = batch.length > pageSize;
         paging = false;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) nearEnd();
+        if (mounted && widget.active) nearEnd();
       });
     } catch (_) {
       if (mounted && version == generation)
@@ -233,7 +262,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
           search: term,
           platform: platform,
           limit: 30,
-        );
+        ).timeout(const Duration(seconds: 15));
         if (mounted && version == searchGeneration)
           setState(() {
             matches = _merge(result, term: term).take(30).toList();
@@ -266,7 +295,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     platform = label;
     query = term;
     if (scroll.hasClients) scroll.jumpTo(0);
-    reload();
+    unawaited(reload(forceAutomatic: false));
   }
 
   void open(CuratedTitle title) {
@@ -300,13 +329,13 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Widget heading(String name) => SliverToBoxAdapter(
+  Widget heading(String name, {int seriesLength = 0}) => SliverToBoxAdapter(
     child: Padding(
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 5),
       child: name == 'Trending'
           ? const CatalogueFireHeading()
           : Row(children: [
-              Expanded(child: Text(name == 'Web Series' && ui.seriesCount ? '$name (${series.length})' : name,
+              Expanded(child: Text(name == 'Web Series' && ui.seriesCount ? '$name ($seriesLength)' : name,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 24, letterSpacing: .5))),
               if (name == 'Web Series' && ui.seriesSeeAll)
                 _seeAllButton(),
@@ -337,6 +366,9 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Compute the merged snapshots once, not once per visible poster or tap.
+    final visibleSeries = series;
+    final visibleMovies = movies;
     final resultsVisible = searching && search.text.trim().isNotEmpty;
     return Scaffold(
       backgroundColor: Colors.black,
@@ -351,6 +383,13 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            icon: const Icon(Icons.notifications_rounded),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const SubscriptionsScreen(),
+            )),
+          ),
           if (widget.onSwitchCatalogue != null)
             IconButton(
               tooltip: 'Switch catalogue',
@@ -405,7 +444,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
               child: Stack(
                 children: [
                   RefreshIndicator(
-                    onRefresh: reload,
+                    onRefresh: () => reload(),
                     child: CustomScrollView(
                       controller: scroll,
                       keyboardDismissBehavior:
@@ -469,18 +508,18 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                         else if (failed)
                           status(
                             'Could not load catalogue. Tap to retry.',
-                            reload,
+                            () => reload(),
                           )
                         else ...[
-                          if (series.isNotEmpty) ...[
-                            heading('Web Series'),
-                            rail(series, hero: false),
+                          if (visibleSeries.isNotEmpty) ...[
+                            heading('Web Series', seriesLength: visibleSeries.length),
+                            rail(visibleSeries, hero: false),
                           ],
                           if (ui.showTrending && trending.isNotEmpty) ...[
                             heading('Trending'),
                             rail(trending, hero: true),
                           ],
-                          if (movies.isNotEmpty) ...[
+                          if (visibleMovies.isNotEmpty) ...[
                             heading('Movies'),
                             SliverPadding(
                               padding: const EdgeInsets.symmetric(
@@ -494,20 +533,21 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                                       mainAxisSpacing: 12,
                                       mainAxisExtent: 214,
                                     ),
-                                itemCount: movies.length,
+                                itemCount: visibleMovies.length,
                                 itemBuilder: (_, i) => CatalogueTile(
-                                  title: movies[i],
+                                  key: ValueKey((visibleMovies[i].item.sourceId, visibleMovies[i].url)),
+                                  title: visibleMovies[i],
                                   height: 170,
                                   showRating: true,
-                                  onTap: () => open(movies[i]),
+                                  onTap: () => open(visibleMovies[i]),
                                 ),
                               ),
                             ),
                           ],
                           if (_autoLoading && platform == null && query.isEmpty)
                             status('Checking for latest titles…'),
-                          if (!_autoLoading && series.isEmpty &&
-                              movies.isEmpty &&
+                          if (!_autoLoading && visibleSeries.isEmpty &&
+                              visibleMovies.isEmpty &&
                               trending.isEmpty)
                             status(
                               platform == null && query.isEmpty
@@ -521,7 +561,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                               'Could not load more movies. Retry',
                               nextPage,
                             )
-                          else if (movies.isNotEmpty && !more)
+                          else if (visibleMovies.isNotEmpty && !more)
                             status('No more movies'),
                         ],
                         const SliverToBoxAdapter(child: SizedBox(height: 100)),

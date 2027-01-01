@@ -411,6 +411,7 @@ void main() {
     }
 
     sl.registerSingleton<HomeCubit>(HomeCubit(fakeRepo));
+    sl.registerSingleton<CuratedCatalogue>(_FakeCuratedCatalogue());
     sl.registerSingleton<ContentModeCubit>(contentMode);
     sl.registerSingleton<PlaybackPrefs>(PlaybackPrefs());
     sl.registerSingleton<TrackerHub>(TrackerHub(const []));
@@ -658,12 +659,17 @@ void main() {
     expect(dockLabel('Schedule'), findsNothing);
     expect(dockLabel('AnimePlex'), findsOneWidget);
     expect(dockLabel('Sources'), findsNothing);
-    sl.registerSingleton<CuratedCatalogue>(_FakeCuratedCatalogue());
+    expect(find.byType(CatalogueScreen), findsOneWidget);
+    expect(find.text('No published titles yet.'), findsOneWidget);
     await tester.tap(dockLabel('AnimePlex'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(HomeScreen), findsOneWidget);
+    await tester.tap(dockLabel('Home'));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(CatalogueScreen), findsOneWidget);
     expect(find.text('No published titles yet.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets(

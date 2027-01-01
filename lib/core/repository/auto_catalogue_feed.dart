@@ -7,21 +7,46 @@ import 'curated_catalogue.dart';
 import 'source_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-String _nameKey(String name) => name.toLowerCase().trim()
-    .replaceAll(RegExp(r'[\s._:,!?()\-]+'), '');
+final _titlePunctuation = RegExp(r'[\s._:,!?()\-]+');
+String _nameKey(String name) => name.toLowerCase().trim().replaceAll(_titlePunctuation, '');
 
-/// Prefer stable metadata identity; use the exact normalized title if a
-/// source does not supply an ID. Movies and series have separate namespaces.
+/// A missing TMDB ID is not an identity. Keep movie/series namespaces separate
+/// and use actual source URL, then metadata IDs, then a normalized name.
+class CatalogueIdentityIndex {
+  final _routes = <(String, String)>{};
+  final _tmdb = <(bool, int)>{};
+  final _imdb = <(bool, String), List<CuratedTitle>>{};
+  final _names = <(bool, String), List<CuratedTitle>>{};
+
+  bool add(CuratedTitle title) {
+    final source = title.providerItem;
+    final route = (source?.sourceId ?? CuratedCatalogue.id, title.url);
+    if (_routes.contains(route)) return false;
+    if (title.tmdbId > 0 && _tmdb.contains((title.series, title.tmdbId))) return false;
+    final imdb = source?.imdbId?.trim().toLowerCase() ?? '';
+    final name = _nameKey(title.name);
+    if (imdb.isNotEmpty && (_imdb[(title.series, imdb)] ?? []).any((other) =>
+        title.tmdbId <= 0 || other.tmdbId <= 0)) return false;
+    if (name.isNotEmpty && (_names[(title.series, name)] ?? []).any((other) {
+      if (title.tmdbId > 0 && other.tmdbId > 0) return false;
+      final otherImdb = other.providerItem?.imdbId?.trim().toLowerCase() ?? '';
+      return imdb.isEmpty || otherImdb.isEmpty;
+    })) return false;
+    _routes.add(route);
+    if (title.tmdbId > 0) _tmdb.add((title.series, title.tmdbId));
+    if (imdb.isNotEmpty) (_imdb[(title.series, imdb)] ??= []).add(title);
+    if (name.isNotEmpty) (_names[(title.series, name)] ??= []).add(title);
+    return true;
+  }
+}
+
 bool catalogueDuplicate(CuratedTitle a, CuratedTitle b) {
-  if (a.series != b.series) return false;
-  if (a.tmdbId > 0 && b.tmdbId > 0) return a.tmdbId == b.tmdbId;
-  final ai = a.item.imdbId, bi = b.item.imdbId;
-  if (ai != null && bi != null && ai.isNotEmpty && bi.isNotEmpty) return ai == bi;
-  return _nameKey(a.name).isNotEmpty && _nameKey(a.name) == _nameKey(b.name);
+  final index = CatalogueIdentityIndex()..add(a);
+  return !index.add(b);
 }
 
 bool _series(MediaItem item, String row) {
-  if (item.tmdbId != null || item.tmdbIsTv) return item.tmdbIsTv;
+  if ((item.tmdbId ?? 0) > 0 || item.tmdbIsTv) return item.tmdbIsTv;
   return RegExp(r'\b(series|tv|shows?|episodes?|seasons?|serials?)\b', caseSensitive: false).hasMatch(row);
 }
 
@@ -60,9 +85,10 @@ List<CuratedTitle> rankAutoCatalogue(
     return pos != 0 ? pos : a.index.compareTo(b.index);
   });
   final result = <CuratedTitle>[];
+  final seen = CatalogueIdentityIndex();
+  for (final title in published) { seen.add(title); }
   for (final entry in ranked) {
-    if (published.any((p) => catalogueDuplicate(p, entry.title)) ||
-        result.any((p) => catalogueDuplicate(p, entry.title))) continue;
+    if (!seen.add(entry.title)) continue;
     result.add(entry.title);
     if (result.length >= 300) break;
   }
@@ -86,7 +112,7 @@ class AutoCatalogueFeed {
       UserRuntimeControls.resetOnLogout();
     } else {
       UserRuntimeControls.adoptUser(uid);
-      await UserRuntimeControls.refresh();
+      await UserRuntimeControls.refresh().timeout(const Duration(seconds: 8), onTimeout: () => UserRuntimeControls.state.value);
     }
     final ids = sources.loadedSources.map((s) => s.id)
         .where((id) => sourceIdMatchesContentMode(id, ContentMode.anime) && UserRuntimeControls.maySelect(id)).toSet();
@@ -103,7 +129,7 @@ class AutoCatalogueFeed {
     if (!force && _checked != null && DateTime.now().difference(_checked!) < const Duration(minutes: 10)) {
       return _cached;
     }
-    final task = _load(ids);
+    final task = _load(ids, key);
     _running = task;
     try {
       final result = await task;
@@ -118,19 +144,22 @@ class AutoCatalogueFeed {
     }
   }
 
-  Future<List<CuratedTitle>> _load(Set<String> ids) async {
+  Future<List<CuratedTitle>> _load(Set<String> ids, String key) async {
     // Fetch every published identity before adding automatic entries, even
     // those outside the currently visible page or platform filter.
     final published = await curated.rail().timeout(const Duration(seconds: 30));
     final providers = ids.toList();
     final feeds = <List<HomeSection>>[];
-    for (var start = 0; start < providers.length; start += 3) {
-      final batch = await Future.wait([
-        for (final id in providers.skip(start).take(3))
-          sources.home(sourceId: id).timeout(const Duration(seconds: 12))
-              .catchError((_) => <HomeSection>[]),
-      ]);
-      feeds.addAll(batch);
+    for (final id in providers) {
+      if (_scope != key) return const [];
+      try {
+        final rows = await sources.home(sourceId: id).timeout(const Duration(seconds: 12));
+        feeds.add(rows);
+      } catch (_) {
+        // One slow or broken source never prevents the manual catalogue.
+      }
+      // Yield to the renderer between provider loads; avoid flooding the bridge.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     return rankAutoCatalogue(feeds, published,
       allowedSource: (id) => ids.contains(id) && UserRuntimeControls.maySelect(id));

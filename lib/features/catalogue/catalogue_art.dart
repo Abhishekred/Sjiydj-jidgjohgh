@@ -14,11 +14,13 @@ class CatalogueImage extends StatelessWidget {
   Widget build(BuildContext context) => Image.network(
     url,
     headers: headers,
+    // Decode bounded poster/hero pixels instead of full-resolution source art.
+    cacheWidth: 540,
     fit: BoxFit.cover,
     width: double.infinity,
     height: double.infinity,
     frameBuilder: (_, child, frame, sync) =>
-        sync || frame != null ? child : const _LoadingGlow(),
+        sync || frame != null ? child : const ColoredBox(color: Color(0xff242424)),
     errorBuilder: (_, _, _) => fallback != null && fallback != url
         ? CatalogueImage(url: fallback!)
         : const ColoredBox(
