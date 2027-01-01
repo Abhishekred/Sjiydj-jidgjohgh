@@ -36,7 +36,7 @@ int _rowRank(String name) {
 List<CuratedTitle> rankAutoCatalogue(
   Iterable<List<HomeSection>> feeds,
   List<CuratedTitle> published,
-  {required bool Function(String) allowedSource},
+  {required bool Function(String) allowedSource}
 ) {
   final ranked = <({CuratedTitle title, int tier, int position, int index})>[];
   var index = 0;

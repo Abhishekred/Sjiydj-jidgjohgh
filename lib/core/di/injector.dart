@@ -336,7 +336,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   final vpsClient = PostgrestClient(
     endpoint.toString().replaceFirst(RegExp(r'/$'), ''),
   );
-  String? cloudAccessToken() =>
+  // Restore the original account-notification route to our Auth Supabase.\n  final accountNotifyClient = PostgrestClient(\n    '${Environment.supabaseUrl}/rest/v1',\n    headers: const {'apikey': Environment.supabaseAnonKey},\n  );\n  String? cloudAccessToken() =>
       sl<SupabaseService>().client.auth.currentSession?.accessToken;
   const backendNamespace = 'vps';
 
@@ -373,7 +373,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   );
   sl.registerLazySingleton<CommentNotificationsApi>(
     () => PostgrestCommentNotificationsApi(
-      vpsClient,
+      accountNotifyClient,
       cloudAccessToken,
       refreshToken: _refreshCloudToken,
     ),
@@ -1367,7 +1367,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
     NotifySync(
       remote: CloudNotifyRemote(
         sl<SupabaseService>(),
-        vpsClient: vpsClient,
+        vpsClient: accountNotifyClient,
         accessToken: cloudAccessToken,
       ),
       subscriptions: sl<SubscriptionStore>(),

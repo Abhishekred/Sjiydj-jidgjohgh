@@ -50,7 +50,7 @@ jobs:
       - name: Fetch dependencies
         run: flutter pub get
       - name: Verify auth, update delivery and splash
-        run: flutter test test/features/auth/auth_route_test.dart test/features/auth/session_storage_key_test.dart test/core/share/pair_link_test.dart test/core/announce/announcement_feed_test.dart test/core/update test/core/ui/splash_style_test.dart test/core/repository/curated_catalogue_test.dart test/core/repository/auto_catalogue_feed_test.dart test/core/repository/catalogue_router_test.dart test/core/admin/catalogue_ui_config_test.dart test/core/ui/nav_prefs_test.dart test/features/shell/pill_dock_test.dart
+        run: flutter test test/features/auth/auth_route_test.dart test/features/auth/session_storage_key_test.dart test/core/share/pair_link_test.dart test/core/announce/announcement_feed_test.dart test/core/update test/core/ui/splash_style_test.dart test/core/repository/curated_catalogue_test.dart test/core/repository/auto_catalogue_feed_test.dart test/core/repository/catalogue_router_test.dart test/core/admin/catalogue_ui_config_test.dart test/core/notify/push_web_link_test.dart test/core/ui/nav_prefs_test.dart test/features/shell/pill_dock_test.dart
       - name: Verify AnimePlex dock opens catalogue
         run: flutter test test/features/shell/schedule_nav_test.dart --plain-name 'the phone dock shows the AnimePlex catalogue tab'
       - name: Prepare Android release
