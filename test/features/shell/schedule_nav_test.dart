@@ -662,10 +662,16 @@ void main() {
     expect(find.byType(CatalogueScreen), findsOneWidget);
     expect(find.text('No published titles yet.'), findsOneWidget);
     await tester.tap(dockLabel('AnimePlex'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
     expect(find.byType(HomeScreen), findsOneWidget);
+    // Let the dock's AnimatedSwitcher retire the outgoing label before tapping.
+    expect(dockLabel('Home'), findsOneWidget);
     await tester.tap(dockLabel('Home'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
     expect(find.byType(CatalogueScreen), findsOneWidget);
     expect(find.text('No published titles yet.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
