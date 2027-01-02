@@ -4,41 +4,37 @@ import 'package:watch_app/features/player/vast_test_preroll.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  bool eligible({bool enabled = true, bool android = true, bool tv = false,
-    bool downloaded = false, bool recovery = false, bool preview = false,
-    bool party = false, bool external = false}) =>
-      shouldShowVastTestPreroll(enabled: enabled, android: android, tv: tv,
-        downloaded: downloaded, recovery: recovery, preview: preview,
-        party: party, external: external);
+  const channel = MethodChannel('animeplex/vast_test');
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
-  test('only experimental Android phone playback gets a pre-roll', () {
-    expect(eligible(), isTrue);
-    expect(eligible(enabled: false), isFalse);
-    expect(eligible(android: false), isFalse);
-    expect(eligible(tv: true), isFalse);
-    expect(eligible(downloaded: true), isFalse);
-    expect(eligible(recovery: true), isFalse);
-    expect(eligible(preview: true), isFalse);
-    expect(eligible(party: true), isFalse);
-    expect(eligible(external: true), isFalse);
-  });
+  tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-  test('test ad completion, skip/back and missing ad are fail-open', () async {
-    const channel = MethodChannel('animeplex/vast_test');
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  test('guide launches without user-supplied media or ad URLs', () async {
     messenger.setMockMethodCallHandler(channel, (call) async {
-      expect(call.method, 'show');
+      expect(call.method, 'openGuide');
       expect(call.arguments, isNull);
       return true;
     });
-    expect(await showVastTestPreroll(channel: channel), isTrue);
-    messenger.setMockMethodCallHandler(channel, (_) async => false);
-    expect(await showVastTestPreroll(channel: channel), isFalse);
+    expect(await openOriginalGuide(channel: channel), isTrue);
+  });
+
+  test('guide gracefully handles unsupported native player', () async {
+    expect(await openOriginalGuide(channel: channel), isFalse);
     messenger.setMockMethodCallHandler(channel, (_) async {
-      throw PlatformException(code: 'no_ad');
+      throw PlatformException(code: 'unavailable');
     });
-    expect(await showVastTestPreroll(channel: channel), isTrue);
-    messenger.setMockMethodCallHandler(channel, null);
-    expect(await showVastTestPreroll(channel: channel), isTrue);
+    expect(await openOriginalGuide(channel: channel), isFalse);
+  });
+
+  test('privacy options have their own native methods', () async {
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      expect(call.arguments, isNull);
+      return call.method == 'privacyRequired' ? true : null;
+    });
+    expect(await originalVideoPrivacyOptionsRequired(channel: channel), isTrue);
+    await openOriginalVideoPrivacyOptions(channel: channel);
+    expect(calls, ['privacyRequired', 'privacyOptions']);
   });
 }

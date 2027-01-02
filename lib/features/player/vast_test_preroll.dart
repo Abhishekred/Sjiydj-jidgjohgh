@@ -1,31 +1,35 @@
 import 'package:flutter/services.dart';
 
-/// Explicitly enabled only on the unsigned experimental APK workflow.
-const vastTestBuild = bool.fromEnvironment('ANIMEPLEX_VAST_TEST');
+const _guideChannel = MethodChannel('animeplex/vast_test');
 
-bool shouldShowVastTestPreroll({
-  required bool enabled,
-  required bool android,
-  required bool tv,
-  required bool downloaded,
-  required bool recovery,
-  required bool preview,
-  required bool party,
-  required bool external,
-}) =>
-    enabled && android && !tv && !downloaded && !recovery &&
-    !preview && !party && !external;
-
-/// Native IMA handles the ad's own tracking and skip UI. A missing SDK,
-/// unavailable ad, or network failure must not block content playback.
-Future<bool> showVastTestPreroll({
-  MethodChannel channel = const MethodChannel('animeplex/vast_test'),
-}) async {
+/// Opens only AnimePlex's owned video. The native player selects the fixed
+/// content and its matching ad tag; arbitrary stream URLs are not accepted.
+Future<bool> openOriginalGuide({MethodChannel channel = _guideChannel}) async {
   try {
-    return await channel.invokeMethod<bool>('show') ?? true;
+    return await channel.invokeMethod<bool>('openGuide') ?? false;
   } on PlatformException {
-    return true;
+    return false;
   } on MissingPluginException {
-    return true;
+    return false;
+  }
+}
+
+Future<bool> originalVideoPrivacyOptionsRequired({MethodChannel channel = _guideChannel}) async {
+  try {
+    return await channel.invokeMethod<bool>('privacyRequired') ?? false;
+  } on PlatformException {
+    return false;
+  } on MissingPluginException {
+    return false;
+  }
+}
+
+Future<void> openOriginalVideoPrivacyOptions({MethodChannel channel = _guideChannel}) async {
+  try {
+    await channel.invokeMethod<void>('privacyOptions');
+  } on PlatformException {
+    // Playback does not require consent; live ad requests do.
+  } on MissingPluginException {
+    // Only Android implements this channel.
   }
 }

@@ -17,6 +17,8 @@ class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
   static const String _telegramUrl = 'https://t.me/+9mQlsdvDlo83Mjk1';
   static const String _discordUrl = kDiscordInviteUrl;
 
+  bool get _isTvForGuide => sl.isRegistered<AppMode>() && sl<AppMode>().isTv;
+
   final UpdateService _updateService = UpdateService();
   bool _betaUpdates = false;
 
@@ -116,6 +118,33 @@ class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
                   _push(const HowItWorksScreen(), rowContext: rowContext),
             ),
           ),
+          if (Platform.isAndroid && !(_isTvForGuide)) ...[
+            SettingsTile(
+              icon: Icons.ondemand_video_rounded,
+              searchId: 'animeplexOriginalGuide',
+              title: 'Watch AnimePlex original guide',
+              subtitle: '40-second discovery video · may include a pre-roll ad',
+              onTap: () async {
+                final opened = await openOriginalGuide();
+                if (!mounted) return;
+                setState(() {});
+                if (!opened) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Unable to open guide. Please try again.')));
+                }
+              },
+            ),
+            FutureBuilder<bool>(
+              future: originalVideoPrivacyOptionsRequired(),
+              builder: (context, snapshot) => snapshot.data == true
+                  ? SettingsTile(
+                      icon: Icons.privacy_tip_outlined,
+                      searchId: 'animeplexAdPrivacy',
+                      title: 'Ad privacy choices',
+                      onTap: () async { await openOriginalVideoPrivacyOptions(); if (mounted) setState(() {}); },
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
           if (UpdateService.isSupported) ...[
             SettingsTile(
               icon: Icons.system_update_rounded,

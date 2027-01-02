@@ -26,6 +26,7 @@ import '../player/in_app_mini_player.dart';
 import '../player/player_screen.dart'
     show openSubtitleStyleSheet, SubtitleStyleSettingsScreen;
 import '../player/shader_presets.dart';
+import '../player/vast_test_preroll.dart';
 import '../player/tv_exo_spike_screen.dart';
 import '../../core/di/injector.dart';
 import '../../core/download/download_prefs.dart';

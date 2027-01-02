@@ -471,6 +471,7 @@ dependencies {
     // (media_kit/mpv) doesn't use media3 at all, so this never touches mobile.
     implementation("androidx.media3:media3-exoplayer:1.7.1")
     implementation("androidx.media3:media3-exoplayer-ima:1.7.1")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("androidx.media3:media3-exoplayer-hls:1.7.1")
     // Runs the Anime4K shaders on ExoPlayer's picture.
     implementation("androidx.media3:media3-effect:1.7.1")

@@ -73,6 +73,8 @@
         android:dataExtractionRules="@xml/companion_extraction_rules"
         android:enableOnBackInvokedCallback="false"
         android:supportsRtl="true">
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3969066083569987~5501618276" />
         <service
             android:name="com.ryanheise.audioservice.AudioService"
             android:exported="false"
@@ -316,11 +318,11 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" />
-        <!-- Non-exported Google IMA test ad, isolated from content playback. -->
+        <!-- Non-exported player dedicated to AnimePlex original video. -->
         <activity
             android:name=".VastTestActivity"
             android:exported="false"
-            android:screenOrientation="unspecified"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.PhonePlayer"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" />
         <!-- Native phone video player (PhonePlayerActivity). The phone's
